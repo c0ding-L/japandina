@@ -30,9 +30,12 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# local env files
-.env*.local
-.env
+# env files (all ignored except the example template)
+.env*
+!.env.example
+
+# local backups
+backups/
 
 # vercel
 .vercel
