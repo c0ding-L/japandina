@@ -141,7 +141,9 @@ Valeurs non renseignées : ne les devine jamais, demande-les.
   git add -A ni git add . ; jamais .env*, *.db ni backups/.
 - Aucune ligne de co-auteur Claude ni mention « Generated with Claude ».
 - Merge vers develop uniquement par /finish-feature ; merge vers main uniquement
-  par /finish-milestone. Aucun push en dehors de ces deux commandes ; jamais --force.
+  par /finish-milestone. Tu peux pousser les branches feature/* et fix/* sur
+  origin, comme sauvegarde, après chaque commit significatif. develop et main ne
+  sont poussées que par /finish-feature et /finish-milestone. Jamais --force.
 - Ne commite jamais parce qu'un skill te le propose en dehors de ces règles.
 - /handoff écrit dans docs/handoff/<date>-<sujet>.md. Une reprise relit aussi
   les specs acceptées et les ADR concernés, en disant lesquels et pourquoi.

@@ -29,7 +29,9 @@
 - One subject per commit; a feature is several commits, grouped by its `--no-ff` merge
 - Stage files by name after reading `git status`; never `git add -A` or `git add .`
 - Never put "Generated with Claude" or a Claude co-author line in commit messages
-- Never push, except through `/finish-feature` and `/finish-milestone`; never `--force`
+- You may push `feature/*` and `fix/*` branches to `origin`, as a backup, after each
+  significant commit. `develop` and `main` are pushed only by `/finish-feature` and
+  `/finish-milestone`. Never `--force`
 
 ## When Stuck
 
