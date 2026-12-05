@@ -72,6 +72,15 @@ rule from it must be confirmed by the human before entering the report.
 - No `/handoff` skill exists in this repo; this file was written by hand at the
   path `AGENTS.md` prescribes.
 
+## Suggested skills
+
+- `mattpocock-skills:grilling` and `mattpocock-skills:domain-modeling` — together
+  they are `/grill-with-docs`; load both to resume the grilling (apply the
+  overrides listed above).
+- After the grilling ends and the report is a relay contract: `/to-spec`, then
+  `/architect` in a new session (unknown domain, per `AGENTS.md`). `/to-spec` was
+  not found among this session's skills; check it exists before relying on it.
+
 ## Git
 
 - Untracked, not touched: `docs/inputs/` (the build plan), `japandina-repo-files.zip`.
