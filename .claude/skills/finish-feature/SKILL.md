@@ -18,7 +18,11 @@ skip a gate, or run `git add -A` / `git add .`.
 
 - The current branch must match `feature/*` or `fix/*`. Otherwise stop.
 - Find its spec: from the argument if given, otherwise the `docs/specs/NNNN-slug/`
-  whose slug matches the branch name. If none or several match, ask.
+  whose slug matches the branch name. If several match, ask.
+- No spec: allowed only for light-lane work (R0/R1: tooling, config, wording).
+  Ask the user to confirm the R0/R1 classification; then gates 1 to 4 below do
+  not apply, gate 5 does, and the merge message says `(R0)` or `(R1)` instead of
+  the spec slug. Anything else without a spec: stop.
 
 ## 2. Check the gates (read and run, do not fix)
 
