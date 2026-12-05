@@ -2,7 +2,9 @@
 
 > Status: DRAFT — grilling in progress (topic 1 and its follow-ups covered,
 > D1–D41; topic 2 covered, D39 and D42–D60, except OQ10 which waits for the
-> order statuses; topic 3 not started). Not yet a relay contract. Paused with a
+> order statuses; topic 3a covered, D61–D97: stock, validation, order statuses,
+> WhatsApp orders, notifications, resolving OQ10). Not yet a relay contract.
+> Next numbers: Q98, D98, OQ19, H17, R3. Paused with a
 > handoff: `docs/handoff/2026-12-05-0001-foundation-grilling-topic-2.md` (first
 > pause: `docs/handoff/2026-12-05-0001-foundation-grilling.md`).
 > Branch: `feature/0001-foundation`. Classification: unknown domain.
@@ -417,6 +419,285 @@ D39 (V1 payment methods) is recorded above, in its numbering slot.
 - Chosen option (A): « Automatiquement : les liens partagés sur TikTok ou WhatsApp portent une marque de provenance, et une commande passée sans lien marqué compte comme « accès direct ». »
 - Interpretation: order source is detected automatically from a source marker carried by the links shared on TikTok or WhatsApp; an order placed without a marked link counts as "direct". The buyer is not asked. Source of an order taken through WhatsApp (topic 3) to confirm then.
 
+### Topic 3a — Stock, validation, order statuses, WhatsApp orders, notifications
+
+Documents read before this part: `docs/handoff/2026-12-05-0001-foundation-grilling-topic-2.md`, this report (whole), and the stock / validation / status / WhatsApp passages of `docs/inputs/japandina-build-plan-v1.0.md` (starting point only). `GLOSSARY.md`, `docs/adr/` and accepted specs still do not exist.
+
+#### Stock
+
+**D61** — Source: Human (Q61).
+- Question (Q61): « À quel moment le stock d'une variante baisse-t-il quand une acheteuse commande ? »
+- Answer: « C »
+- Chosen option (C): « Seulement quand le paiement en ligne est confirmé. En paiement à la livraison, le stock baisse dès la commande. Tant que le paiement en ligne n'est pas confirmé, une autre acheteuse peut prendre le même article. »
+- Options not chosen: (A) « Dès que la commande est passée, quel que soit le moyen de paiement. », (B) « Dès que la commande est passée, mais pour un temps limité si le paiement est en ligne. L'article est mis de côté en attendant le paiement. Si le paiement n'est pas confirmé dans ce délai, le stock revient. Le délai serait à fixer. En paiement à la livraison, le stock baisse dès la commande. », (D) « Quand l'admin confirme la commande, quel que soit le moyen de paiement. », (E) « À la livraison enregistrée. Jusque-là, plusieurs commandes peuvent viser le même dernier article. »
+- Interpretation: a variant's stock decreases when an online payment (Wave, Orange Money) is confirmed, and as soon as a cash-on-delivery order is placed. No reservation during online payment.
+
+**D62** — Source: Human (Q62).
+- Question (Q62): « Que se passe-t-il quand un paiement en ligne est confirmé alors que le stock de la variante est déjà à 0 ? »
+- Answer: « A »
+- Chosen option (A): « Le paiement ne peut pas aboutir. Juste avant de valider le paiement, l'application revérifie le stock et bloque le paiement s'il est à 0. Il faudra vérifier que Wave et Orange Money permettent ce contrôle sans qu'il reste une petite fenêtre où deux paiements passent. »
+- Interpretation: the stock is checked again right before the online payment is validated; the payment is blocked when the stock is 0. Feasibility with Wave and Orange Money: OQ16. Residual window: D63.
+
+**D63** — Source: Human (Q63). [HUMAIN]
+- Question (Q63): « Le contrôle de D62 pourrait ne pas fermer complètement la fenêtre : deux paiements lancés à la même seconde, ou un prestataire qui confirme en retard. Si un paiement est quand même pris pour un article dont le stock est à 0, que se passe-t-il ? »
+- Answer: « A »
+- Chosen option (A): « L'admin annule la commande pour rupture (D33). L'acheteuse est remboursée du prix des articles seulement, selon D34 et D35. »
+- Interpretation: if a payment is still taken for an item whose stock is 0, the admin cancels the order as a stock-out; the buyer is refunded the items' price only, never the delivery fees.
+
+**D64** — Source: Human (Q64).
+- Question (Q64): « Quand une commande est annulée, le stock des articles revient-il ? »
+- Answer: « B »
+- Chosen option (B): « Oui, mais seulement quand l'admin enregistre que les articles sont revenus chez le vendeur ou la vendeuse. Si l'annulation arrive avant que le livreur ait récupéré les articles, le stock revient dès l'annulation. »
+- Interpretation: on cancellation before pickup (D75), stock comes back immediately; after pickup, it comes back when the admin records that the items are back with their seller.
+
+**D65** — Source: Human (Q65).
+- Question (Q65): « Quand un retour est accepté et que l'admin enregistre que l'article est revenu chez son vendeur ou sa vendeuse (D30), le stock revient-il ? »
+- Answer: « C »
+- Chosen option (C): « L'admin indique pour chaque retour si l'article est revendable. Le stock revient seulement si la réponse est oui. »
+- Interpretation: for each returned item, the admin records whether it is resellable; stock comes back only if it is.
+
+#### Admin validation of seller changes
+
+**D66** — Source: Human (Q66).
+- Question (Q66): « Quand un vendeur ou une vendeuse crée un produit, devient-il visible des acheteuses tout de suite ? »
+- Answer: « B »
+- Chosen option (B): « Oui, tout de suite. L'admin peut le retirer ensuite. »
+- Options not chosen: (A) « Non. Le produit reste invisible tant que l'admin ne l'a pas validé. L'admin peut aussi le refuser. », (C) « Oui, tout de suite, sans aucun contrôle de l'admin. »
+- Interpretation: a product created by a seller is visible immediately; the admin can withdraw it afterwards. This departs from the build plan (« Un produit ne peut être publié sans validation admin »); the human's answer prevails. Meaning of "withdraw" and effect on orders in progress: OQ17.
+
+**D67** — Source: Human (Q67). [HUMAIN]
+- Question (Q67): « Quand un vendeur ou une vendeuse change le prix d'un produit déjà visible, quand le nouveau prix s'applique-t-il ? »
+- Answer: « A »
+- Chosen option (A): « Seulement une fois que l'admin l'a validé. D'ici là, l'ancien prix reste affiché et appliqué. »
+- Interpretation: a seller's price change takes effect only after admin validation; until then the old price is shown and applied.
+
+**D68** — Source: Human (Q68). [HUMAIN]
+- Question (Q68): « Une acheteuse a mis un article dans son panier, ou a déjà passé commande, et le nouveau prix est validé entre-temps. Quel prix s'applique ? »
+- Answer: « A »
+- Chosen option (A): « Le prix est figé au moment où la commande est passée. Un changement validé après ne touche pas les commandes déjà passées. Un article encore dans le panier prend le nouveau prix, et l'acheteuse le voit avant de commander. »
+- Interpretation: an order's prices are frozen when it is placed; a cart item takes the current validated price, shown before ordering.
+
+**D69** — Source: Human (Q69).
+- Question (Q69): « Quand un vendeur ou une vendeuse change le stock d'une variante, quand le changement s'applique-t-il ? »
+- Answer: « E »
+- Chosen option (E): « Selon le sens : une hausse s'applique tout de suite, une baisse attend la validation. »
+- Interpretation: a seller's stock increase applies immediately; a decrease waits for admin validation. Does not cover automatic stock returns (D64, D65). Consequence noted with the human: until a decrease is validated, the old stock stays on sale, so an item the seller no longer has can be ordered; that ends in a stock-out cancellation (D33) and, if paid online, a refund of the items' price only (D35).
+
+**D70** — Source: Human (Q70).
+- Question (Q70): « Quand un vendeur ou une vendeuse modifie autre chose que le prix ou le stock d'un produit visible, quand la modification s'applique-t-elle ? Il peut s'agir du nom, de la description, des photos, de la catégorie, ou de l'ajout ou du retrait d'une variante. »
+- Answer: « a »
+- Chosen option (A): « Tout de suite. L'admin peut revenir dessus ensuite, comme pour la création (D66). »
+- Interpretation: any change other than price or stock (name, description, photos, category, adding or removing a variant) applies immediately; the admin can undo it afterwards.
+
+**D71** — Source: Human (Q71). Workaround accepted.
+- Question (Q71): « Pour le premier contournement (recréer un produit pour changer son prix sans validation), que décides-tu ? »
+- Context given with the question: « Un changement de prix attend la validation (D67), mais la création d'un produit est visible tout de suite (D66). Un vendeur ou une vendeuse peut donc recréer le même produit à un autre prix, et ce prix s'applique sans validation. »
+- Answer: « A »
+- Chosen option (A): « On l'accepte tel quel. L'admin peut retirer le doublon après coup (D66). »
+- Interpretation: recreating a product to bypass price validation is an accepted workaround; the admin's remedy is to withdraw the duplicate afterwards.
+
+**D72** — Source: Human (Q72). Workaround accepted.
+- Question (Q72): « Pour le second contournement (retirer une variante revient à mettre son stock à 0 sans validation), que décides-tu ? »
+- Answer: « A »
+- Chosen option (A): « On l'accepte tel quel. Retirer une variante s'applique tout de suite, même si cela fait baisser le stock sans validation. »
+- Interpretation: removing a variant applies immediately even though it lowers stock without validation. Effect on orders in progress containing that variant: OQ17.
+
+#### Order statuses and transitions
+
+**D73** — Source: Human (Q73).
+- Question (Q73): « Une fois la commande passée (et le paiement confirmé s'il est en ligne), l'admin doit-il la confirmer avant qu'elle avance vers la livraison ? »
+- Answer: « B »
+- Chosen option (B): « Oui, mais seulement pour le paiement à la livraison. Une commande payée en ligne avance directement. »
+- Interpretation: a cash-on-delivery order must be confirmed by the admin before it moves on; an order paid online moves on directly. An unreachable buyer is already a cancellation reason (D33).
+
+**D74** — Source: Human (Q74).
+- Question (Q74): « Entre la commande confirmée (ou payée) et le départ du livreur, le vendeur ou la vendeuse fait-il quelque chose dans l'application ? »
+- Answer: « B »
+- Chosen option (B): « Non. L'admin coordonne avec les vendeurs et vendeuses hors de l'application, puis enregistre lui-même que les articles sont prêts. »
+- Interpretation: sellers take no action in the application for preparation; the admin coordinates outside it and records that the items are ready.
+
+**D75** — Source: Human (Q75).
+- Question (Q75): « L'admin enregistre-t-il le moment où le livreur a récupéré les articles, c'est-à-dire le départ en livraison ? »
+- Answer: « A »
+- Chosen option (A): « Oui. L'admin enregistre que le livreur a récupéré les articles, et la commande passe « en livraison ». »
+- Interpretation: the admin records the pickup by the courier; the order becomes "out for delivery". This is the point D64 uses to decide when stock comes back.
+
+**D76** — Source: Human (Q76).
+- Question (Q76): « L'admin enregistre-t-il dans la commande qui est le livreur choisi (D15) ? »
+- Answer: « C »
+- Chosen option (C): « Non. Le livreur n'apparaît pas dans l'application. »
+- Interpretation: the courier's identity is not stored in the application (H15).
+
+**D77** — Source: Human (Q77).
+- Question (Q77): « Une acheteuse choisit Wave ou Orange Money, mais le paiement n'aboutit pas : elle abandonne, le paiement échoue, ou il est bloqué parce que le stock est à 0 (D62). Ce qu'elle a commencé est-il une commande ? »
+- Answer: « A »
+- Chosen option (A): « Non. Ce n'est une commande qu'une fois le paiement confirmé. Avant, ni l'admin ni les vendeurs et vendeuses n'en voient rien. »
+- Interpretation: an online-payment order exists only once its payment is confirmed; failed or abandoned attempts are not orders and are invisible to the admin and sellers.
+
+**D78** — Source: Human (Q78).
+- Question (Q78): « Après « Livrée », une commande a-t-elle un statut final ? »
+- Answer: « C »
+- Chosen option (C): « Non. « Livrée » est le dernier statut. Les retours et l'arrivée des espèces sont suivis à part. »
+- Options not chosen: (A) « Oui, « Terminée ». La commande y passe automatiquement quand trois conditions sont réunies : le délai de retour de 24 h est écoulé, aucune demande de retour n'est en cours, et le paiement est reçu. », (B) « Oui, « Terminée », mais c'est l'admin qui l'y fait passer à la main. »
+- Interpretation: "Delivered" is the last order status. Returns (per item) and cash receipt (D21) are tracked separately from the order status.
+
+**D79** — Source: Human (Q79).
+- Question (Q79): « Comment l'acheteuse fait-elle sa demande de retour (D4), dans les 24 h qui suivent la livraison ? »
+- Answer: « A et B »
+- Chosen option (A): « Dans l'application, depuis sa commande. Cela suppose qu'elle puisse retrouver sa commande, ce qui touche au compte acheteuse (sujet à venir). »
+- Chosen option (B): « Hors de l'application (WhatsApp, appel). L'admin enregistre la demande. Il faudra alors savoir quelle heure compte pour le délai : celle où l'acheteuse a écrit, ou celle de l'enregistrement. »
+- Interpretation: a buyer can request a return either in the application from her order, or outside it (WhatsApp, call), in which case the admin records it.
+
+**D80** — Source: Human (Q80).
+- Question (Q80): « Quand la demande de retour arrive hors de l'application et que l'admin l'enregistre, quelle heure compte pour le délai de 24 h ? »
+- Answer: « A · heure de demande »
+- Chosen option (A): « L'heure où l'acheteuse a fait sa demande. L'admin la saisit au moment d'enregistrer, même si les 24 h sont passées entre-temps. »
+- Interpretation: for a request made outside the application, the time the buyer made it counts; the admin enters it when recording. Consequence noted with the human: a late-recorded but timely request may concern an item already in the amount due, or already paid out; if the return is accepted, the amount due is corrected and the balance may go negative (D26).
+
+**D81** — Source: Human (Q81).
+- Question (Q81): « Le délai de restitution de 24 h (D31) est écoulé et l'admin n'a pas enregistré que l'article est revenu chez son vendeur ou sa vendeuse. Qui fait passer le retour à « annulé » ? »
+- Answer: « A · automatique »
+- Chosen option (A): « L'application, automatiquement, à la fin des 24 h. »
+- Interpretation: the application cancels the return automatically when the 24 h restitution window ends without a recorded hand-back.
+
+**D82** — Source: Human (Q82). [HUMAIN]
+- Question (Q82): « Le même décalage qu'en Q80 peut se produire à la restitution. L'acheteuse rend l'article dans les 24 h, mais le vendeur ou la vendeuse ne prévient l'admin qu'après. L'annulation automatique (D81) est alors déjà passée. Que se passe-t-il ? »
+- Answer: « A »
+- Chosen option (A): « L'admin enregistre l'heure réelle de la remise. Si elle tombe dans le délai, l'annulation automatique est défaite et le retour reprend son cours (remboursement, D29). »
+- Interpretation: the admin records the actual hand-back time; if it falls within the window, the automatic cancellation is undone and the return proceeds to refund.
+
+**D83** — Source: Human (Q83).
+- Question (Q83): « Pour les statistiques de ventes (D46), à quel moment un article compte-t-il comme « vendu » ? »
+- Answer: « C »
+- Chosen option (C): « Au même moment que pour le dû (D3) : livré, payé, et délai de retour écoulé. »
+- Interpretation: an item counts as sold in statistics at the same moment it enters the amount due (D3, with D19 when a return request is pending).
+
+#### Orders through WhatsApp
+
+**D84** — Source: Human (Q84).
+- Question (Q84): « Sur une fiche produit, à qui le bouton WhatsApp prérempli envoie-t-il l'acheteuse ? »
+- Answer: « A · Japandina »
+- Chosen option (A): « Au numéro WhatsApp de Japandina, tenu par l'admin. »
+- Interpretation: the prefilled WhatsApp button reaches Japandina's number, handled by the admin, never a seller's number.
+
+**D85** — Source: Human (Q85).
+- Question (Q85): « Quand une acheteuse se met d'accord sur WhatsApp avec l'admin pour acheter un article, cela devient-il une commande dans l'application ? »
+- Answer: « A »
+- Chosen option (A): « Oui. L'admin saisit la commande dans l'application pour l'acheteuse, et elle suit les mêmes règles : stock, statuts, dû, retours. »
+- Interpretation: an order agreed on WhatsApp is entered by the admin in the application on the buyer's behalf and follows the same rules as any order.
+
+**D86** — Source: Human (Q86). [HUMAIN]
+- Question (Q86): « Pour une commande que l'admin saisit après un échange WhatsApp (D85), comment l'acheteuse paie-t-elle ? »
+- Answer: « Option A »
+- Chosen option (A): « Seulement à la livraison, en espèces. »
+- Interpretation: an order entered by the admin after a WhatsApp exchange is always cash on delivery (H14).
+
+**D87** — Source: Human (Q87).
+- Question (Q87): « Une commande saisie par l'admin après un échange WhatsApp passe-t-elle par l'étape « À confirmer » (D73) ? »
+- Answer: « A »
+- Chosen option (A): « Non. Elle est créée directement « Confirmée », car l'échange WhatsApp tient lieu de confirmation. »
+- Interpretation: a WhatsApp order is created directly as confirmed; the WhatsApp exchange is the confirmation.
+
+**D88** — Source: Human (Q88).
+- Question (Q88): « Une acheteuse restreinte (D38, plus de paiement à la livraison) écrit sur WhatsApp. Les commandes saisies par l'admin se paient seulement à la livraison (D86). Que se passe-t-il ? »
+- Answer: « A »
+- Chosen option (A): « L'admin ne peut pas saisir sa commande, et il la renvoie vers le site pour payer en ligne. »
+- Interpretation: a restricted buyer cannot have a WhatsApp order entered for her; the admin directs her to the site to pay online. Recognising the buyer depends on the buyer-account topic.
+
+**D89** — Source: Human (Q89). Confirms D60 for WhatsApp orders.
+- Question (Q89): « Quelle provenance (D46, D60) porte une commande saisie par l'admin après un échange WhatsApp ? »
+- Answer: « A · Toujours WhatsApp »
+- Chosen option (A): « Toujours « WhatsApp ». »
+- Interpretation: an order entered by the admin after a WhatsApp exchange always has the source "WhatsApp".
+
+#### Notifications (resolves OQ10)
+
+**D90** — Source: Human (Q90), completed by D91.
+- Question (Q90): « Parmi ces événements, lesquels déclenchent une notification automatique **à l'acheteuse** ? Plusieurs choix sont possibles. »
+- Answer: « A, B, F, G et L »
+- Chosen option (A): « Commande enregistrée : payée en ligne, ou passée en paiement à la livraison et donc à confirmer. »
+- Chosen option (B): « Commande confirmée par l'admin (paiement à la livraison, D73). »
+- Chosen option (F): « Commande annulée (D33, D38, D41). »
+- Chosen option (G): « Demande de retour enregistrée (D79). »
+- Chosen option (L): « Paiement à la livraison retiré après un refus ou une absence (D38). »
+- Options not chosen: (C) « Commande prête (D74). », (D) « Commande en livraison (D75). », (E) « Commande livrée (D16). », (H) « Retour accepté, avec le rappel du délai de restitution de 24 h (D31), ou retour refusé. » (added by D91), (I) « Article rendu enregistré (D30). », (J) « Remboursement effectué (D7, D9). », (K) « Retour annulé faute de restitution (D81). »
+- Interpretation: the buyer is notified when her order is recorded, confirmed (cash on delivery) or cancelled, when her return request is recorded, when her return is accepted or refused (D91), and when she loses cash on delivery.
+
+**D91** — Source: Human (Q91). Adds option H of Q90.
+- Question (Q91): « Comment l'acheteuse apprend-elle que son retour est accepté, et que le délai de 24 h pour rendre l'article a commencé ? »
+- Answer: « C »
+- Chosen option (C): « On ajoute H aux notifications de l'acheteuse : retour accepté, avec le rappel du délai, ou retour refusé. »
+- Option H of Q90, referenced by C: « Retour accepté, avec le rappel du délai de restitution de 24 h (D31), ou retour refusé. »
+- Interpretation: the buyer is notified when her return is accepted (with a reminder of the 24 h restitution window) or refused.
+
+**D92** — Source: Human (Q92).
+- Question (Q92): « Lesquels de ces événements déclenchent une notification automatique **au vendeur ou à la vendeuse** concerné ? Plusieurs choix sont possibles. »
+- Answer: « A,B,C,D,E,F,G,K »
+- Chosen option (A): « Nouvelle commande confirmée qui contient ses articles. »
+- Chosen option (B): « Commande annulée qui contient ses articles. »
+- Chosen option (C): « Commande en livraison : ses articles ont été récupérés. »
+- Chosen option (D): « Commande livrée. »
+- Chosen option (E): « Demande de retour sur un de ses articles. »
+- Chosen option (F): « Retour accepté ou refusé. D5 dit déjà « La vendeuse est informée », sans préciser comment. »
+- Chosen option (G): « Retour annulé faute de restitution (D81). »
+- Chosen option (K): « Reversement enregistré (D2). »
+- Options not chosen: (H) « Changement de prix validé ou refusé (D67). », (I) « Baisse de stock validée ou refusée (D69). », (J) « Produit retiré par l'admin, ou modification défaite par l'admin (D66, D70). »
+- Interpretation: the seller is notified of confirmed and cancelled orders containing her items, their pickup and delivery, return requests, return decisions and automatic return cancellations on her items, and recorded payouts. She is not notified of validation outcomes nor of admin withdrawals or undoings. D5's "the seller is informed" is fulfilled by this notification.
+
+**D93** — Source: Human (Q93).
+- Question (Q93): « Lesquels de ces événements déclenchent une notification automatique **à l'admin** ? Plusieurs choix sont possibles. »
+- Answer: « De A à I »
+- Chosen option (A): « Nouvelle commande à confirmer, en paiement à la livraison (D73). »
+- Chosen option (B): « Nouvelle commande payée en ligne (D77). »
+- Chosen option (C): « Demande de retour faite par l'acheteuse dans l'application (D79). »
+- Chosen option (D): « Changement de prix à valider (D67). »
+- Chosen option (E): « Baisse de stock à valider (D69). »
+- Chosen option (F): « Nouveau produit créé, visible tout de suite (D66). »
+- Chosen option (G): « Produit modifié, avec un changement visible tout de suite (D70). »
+- Chosen option (H): « Retour annulé automatiquement faute de restitution (D81). »
+- Chosen option (I): « Paiement en ligne pris alors que le stock était à 0, avec une annulation à faire (D63). »
+- Interpretation: the admin is notified of all nine events listed.
+
+**D94** — Source: Human (Q94).
+- Question (Q94): « Par quel canal l'acheteuse reçoit-elle ses notifications ? »
+- Answer: « D »
+- Chosen option (D): « WhatsApp, et un SMS si le message WhatsApp n'aboutit pas. »
+- Interpretation: buyer notifications go by WhatsApp, with SMS as fallback when the WhatsApp message fails; email is a third fallback (D97).
+
+**D95** — Source: Human (Q95).
+- Question (Q95): « Par quel canal le vendeur ou la vendeuse reçoit-il ou elle ses notifications ? Précise ce que tu veux. »
+- Note: first asked in a two-question dialog (against the one-question rule), where the human chose "Something else" without text; asked again alone.
+- Answer: « WhatsApp puis SMS »
+- Interpretation: seller notifications go by WhatsApp, with SMS as fallback; email is a third fallback (D97).
+
+**D96** — Source: Human (Q96).
+- Question (Q96): « Q96 — Par quel canal l'admin reçoit-il ses notifications ? »
+- Answer: « B. WhatsApp puis SMS »
+- Chosen option (B): « WhatsApp, et un SMS si le message WhatsApp n'aboutit pas. »
+- Interpretation: admin notifications go by WhatsApp, with SMS as fallback; email is a third fallback (D97).
+
+**D97** — Source: Human (Q97). Completes D43.
+- Question (Q97): « Que devient l'email ? »
+- Context given with the question: « D43 retient trois canaux : WhatsApp, SMS et email. Avec D94 à D96, aucun destinataire ne reçoit d'email. »
+- Answer: « C. »
+- Chosen option (C): « Il sert de troisième secours, après WhatsApp puis SMS. »
+- Interpretation: for every recipient, a notification is sent by WhatsApp; if it fails, by SMS; if that fails too, by email. Requires an email address (buyer: OQ18).
+
+### Deduced — order statuses (names provisional)
+
+Deduced from D16, D32, D33, D38, D41, D73–D78, D87; status names are working labels, not user-facing wording (not yet decided).
+
+| Status | Entered when | By |
+|---|---|---|
+| To confirm (À confirmer) | Cash-on-delivery order placed on the site (D73) | the buyer |
+| Confirmed (Confirmée) | Online payment confirmed (D77), admin confirmation (D73), or WhatsApp order entered (D87) | the system or the admin |
+| Ready (Prête) | Admin records items ready at the sellers (D74) | the admin |
+| Out for delivery (En livraison) | Admin records the courier's pickup (D75) | the admin |
+| Delivered (Livrée) — last status (D78) | Admin records the delivery (D16, D32) | the admin |
+| Cancelled (Annulée) | Before delivery (D33, D63), or on refusal/absence (D38, D41) | the admin |
+
+Tracked apart from the order status (D78): cash receipt (D21), and per item return: Requested (D79, D80) → Accepted / Refused (D5) → Item handed back (D30, D82), with resellable yes/no (D65) → Refunded (D7, D9); or Accepted → Cancelled when not handed back in time (D31, D81, undone by D82).
+
 ## Open questions
 
 - **OQ1** — technical, non-blocking for the grilling, for `/architect`: verify that Wave and Orange Money allow refunds through their API (D7). If one does not, D7 goes back to the human for that method. See also OQ12, OQ13. Corrected after D39 (validated by the human): Stripe removed, bank card is not a V1 payment method (H9).
@@ -428,8 +709,11 @@ D39 (V1 payment methods) is recorded above, in its numbering slot.
 - **OQ7** — blocking for D37: how the return window (D18) applies to an item refused at the door for a return reason, since that item was never delivered. To ask with edge cases.
 - **OQ8** — RESOLVED by D40. Was: an order paid online and refused without a reason is never delivered, so (D3) its items never enter the amount due; who keeps the price paid, and what becomes of the items?
 - **OQ9** — RESOLVED by D41. Was: order paid online whose buyer is absent at delivery; D37 covers only the refusal; which rule applies?
-- **OQ10** — blocking for notifications: which events notify the buyer, the seller and the admin, and through which channel (WhatsApp, SMS, email) (D43, D44). Depends on the order statuses (topic 3); asked after them.
+- **OQ10** — RESOLVED by D90–D97. Was: blocking for notifications: which events notify the buyer, the seller and the admin, and through which channel (WhatsApp, SMS, email) (D43, D44). Depends on the order statuses (topic 3); asked after them.
 - **OQ11** — blocking for D52: what happens to the products of a category when the admin adds a first subcategory to it, or deletes a category (or subcategory) that holds products (D51, D52). To ask with edge cases.
+- **OQ16** — technical, non-blocking for the grilling, for `/architect`: can Wave and Orange Money support a stock check right before the payment is validated, with no window where two payments go through (D62)? The residual case is decided (D63).
+- **OQ17** — blocking for D66, D70 and D72: what "withdrawing" a product means (hidden or deleted), and what happens to orders in progress that contain a withdrawn product or a removed variant. To ask with edge cases.
+- **OQ18** — non-blocking: email as third fallback (D97) needs an email address; is it asked of the buyer, optional or required, and what happens when there is none. To ask with the buyer-account topic.
 
 ### External open questions — non-blocking for the grilling, for `/architect` and `/scope`
 
@@ -454,6 +738,10 @@ Each one conditions the delivery of the features that depend on it.
 - **H10** — Product page visit statistics, in V1 (D46).
 - **H11** — English, or any language other than French, in V1 (D48).
 - **H12** — Buyer personalisation of an item at order time, in V1 (D56).
+- **H13** — A final "completed" order status after delivery (D78).
+- **H14** — Online payment for an order entered by the admin after a WhatsApp exchange (D86).
+- **H15** — The courier's identity recorded in the application (D76).
+- **H16** — Stock reservation while an online payment is pending (D61).
 
 ## Deferred decisions
 
@@ -479,5 +767,12 @@ Not written to `GLOSSARY.md`. Code name (English) / business term (French).
 | Cancellation | Annulation | The admin's ending of a whole order before its delivery, for a reason on Japandina's side (D33, D36). |
 | Delivery refusal | Refus de livraison | The buyer refusing the order at the door, or being absent, at delivery (D37, D38). |
 | Cash-on-delivery restriction | Restriction du paiement à la livraison | The state of a buyer who may no longer pay cash on delivery, after a first delivery refusal (D38). |
+| Variant | Variante | One value of a product's single attribute (e.g. size M), with its own stock and the product's price (D53–D55). |
+| Stock | Stock | The quantity of a variant available for sale; decreases on confirmed online payment or on a cash-on-delivery order (D61). |
+| Price validation | Validation du prix | The admin's approval required before a seller's price change applies (D67). |
+| Resellable | Revendable | The admin's verdict on a returned item; only a resellable item goes back into stock (D65). |
+| WhatsApp order | Commande WhatsApp | An order agreed on WhatsApp and entered by the admin, cash on delivery, created confirmed, source "WhatsApp" (D85–D89). |
+| Order source | Provenance | Where an order comes from: TikTok, WhatsApp, direct or other (D46, D60, D89). |
+| Pickup | Récupération | The courier collecting the order's items at the sellers, recorded by the admin (D75). |
 
 Set aside for the "actors" topic: admin / gérant, acheteuse / client, commande / livraison.
