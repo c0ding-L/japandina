@@ -10,13 +10,14 @@
 > statuses, WhatsApp orders, notifications; topic 3b, D98–D137: unconfirmed
 > orders, buyer account, reviews, warranty, terms and personal data, sample data,
 > edge cases; topic 3c, D139–D150: sample data removal, actors, glossary terms,
-> and the reopening criterion of R3; critical review follow-ups, D152–D160).
+> and the reopening criterion of R3; critical review follow-ups, D152–D160;
+> cancellation review, D161–D165).
 > Final review done: stale references are
 > corrected by "Update after the final review" lines, the interpretations they
 > follow are unchanged. `GLOSSARY.md` written after the human's « oui » (Q151).
 > No blocking open question remains: OQ1, OQ12–OQ16 and OQ19–OQ21 are for
 > `/architect` and `/scope`; OQ22 is business, non-blocking.
-> Next numbers: Q159, D161, OQ23, H20, R4. Latest handoff:
+> Next numbers: Q165, D166, OQ23, H20, R4. Latest handoff:
 > `docs/handoff/2026-12-05-0001-foundation-grilling-closed.md` (before it:
 > `docs/handoff/2026-12-05-0001-foundation-grilling-topic-3a.md`). Paused with a
 > handoff: `docs/handoff/2026-12-05-0001-foundation-grilling-topic-2.md` (first
@@ -260,6 +261,7 @@
 - Chosen reading (A): « L'acheteuse ne peut même pas *demander* une annulation : une commande passée n'est annulée que pour une raison venant de Japandina (rupture, acheteuse injoignable…). D33 doit alors être corrigé dans ce sens. »
 - Interpretation: only the admin cancels an order, before delivery, and only for a reason on Japandina's side (stock-out, buyer unreachable…). The buyer can neither cancel nor request a cancellation.
 - Update after the critical review (interpretation above unchanged): D38, D41, D98 and D132 are explicit exceptions to this rule (D158a).
+- Update after the cancellation review (interpretation above unchanged): an order picked up but not delivered for a reason not coming from the customer is also cancelled by the admin (D163).
 
 **D34** — Source: Human (Q34). [HUMAIN]
 - Question (Q34): « Quand une commande déjà payée en ligne est annulée, qu'est-ce qui est remboursé ? »
@@ -489,6 +491,7 @@ Documents read before this part: `docs/handoff/2026-12-05-0001-foundation-grilli
 - Answer: « B »
 - Chosen option (B): « Oui, mais seulement quand l'admin enregistre que les articles sont revenus chez le vendeur ou la vendeuse. Si l'annulation arrive avant que le livreur ait récupéré les articles, le stock revient dès l'annulation. »
 - Interpretation: on cancellation before pickup (D75), stock comes back immediately; after pickup, it comes back when the admin records that the items are back with their seller.
+- Update after the cancellation review (interpretation above unchanged): after a cancellation en route (D163), the stock of an item that comes back returns only if the admin marks it resellable (D165); a lost item never comes back, so its stock does not return.
 
 **D65** — Source: Human (Q65).
 - Question (Q65): « Quand un retour est accepté et que l'admin enregistre que l'article est revenu chez son vendeur ou sa vendeuse (D30), le stock revient-il ? »
@@ -743,6 +746,8 @@ Deduced from D16, D32, D33, D38, D41, D73–D78, D87; status names are working l
 | Delivered (Livrée) — last status (D78) | Admin records the delivery (D16, D32) | the admin |
 | Cancelled (Annulée) | Before delivery (D33, D63, D136, D137), or on refusal/absence (D38, D41), or on a refusal at the door for a return reason in cash on delivery (D132) | the admin |
 | Cancelled (Annulée), automatic | "To confirm" for 10 h since the order was placed (D98, D99) | the system |
+
+Update after the cancellation review (table above unchanged): "Cancelled" is also entered after pickup, when the order does not reach the customer for a reason not coming from her (D163), by the admin.
 
 Tracked apart from the order status (D78): cash receipt (D21), and per item return: Requested (D79, D80) → Accepted / Refused (D5) → Item handed back (D30, D82), with resellable yes/no (D65) → Refunded (D7, D9); or Accepted → Cancelled when not handed back in time (D31, D81, undone by D82).
 
@@ -1160,6 +1165,53 @@ Documents read before this part: `docs/handoff/2026-12-05-0001-foundation-grilli
 
 - **D159** — Deduced (D136, D137, D78, D19, D29): hiding a product (D136) or a variant (D137) affects neither delivered orders nor returns in progress. Only orders in progress before delivery are cancelled; a delivered order and its returns (request, decision, hand-back, refund) follow their own rules unchanged.
 - **D160** — Deduced (D98, D90 option F, D92 option B): the automatic cancellation of D98 triggers the "order cancelled" notifications to the customer (D90, option F) and to each seller with items in the order (D92, option B).
+
+### Cancellation review (D161–D165)
+
+Documents read before this part: this report (whole) and `GLOSSARY.md`, right after the G1 validation. Started because the glossary definition of "Cancellation" ("before its delivery") contradicted D158a. Numbering note: from here `Dn` no longer matches `Qn` (D161 ↔ Q159, D162 ↔ Q160, D163 ↔ Q162, D164 ↔ Q163, D165 ↔ Q164). Q161 approves a glossary change and is not a decision.
+
+**D161** — Source: Human (Q159).
+- Question (Q159): « Cette liste des cas d'annulation est-elle complète ? »
+- Context given with the question: the inventory of ten cancellation cases: (1) Japandina-side reason before delivery (D33); (2) online payment taken with stock at 0 (D63); (3) stock announced above the real stock (D69, D157); (4) product withdrawn by the admin (D136); (5) variant removed by a seller (D137); (6) order only partly ready (D158c); (7) automatic cancellation after 10 h "to confirm" (D98, D99); (8) cash on delivery, refusal without reason or absence, with restriction (D38); (9) online payment, customer absent (D41); (10) cash on delivery, refusal for a return reason, without restriction (D132). It also listed two situations covered nowhere: « Une commande récupérée par le livreur, puis empêchée avant d'arriver chez la cliente par une raison venant de Japandina, du livreur ou d'un vendeur ou d'une vendeuse : article perdu ou abîmé en route, livreur qui ne livre pas… » and « L'annulation, par l'admin, d'une commande payée en ligne pour une raison qui ne vient pas de Japandina. »
+- Answer: « A. Complète »
+- Chosen option (A): « Oui, elle est complète. On revoit ensuite les règles de ces dix cas. »
+- Options not chosen: (B) « Non. Il manque des cas : précise lesquels, y compris parmi les deux cas « non couverts » ci-dessus. », (C) « Non. Certains cas ne doivent pas être des annulations : précise lesquels. »
+- Interpretation: the ten listed cases are the order cancellation cases; the two uncovered situations are not cancellation cases.
+- Correction after D163 (validated by the human, Q162): an eleventh case is added, an order picked up and not delivered for a reason not coming from the customer. Answer and interpretation above unchanged.
+
+**D162** — Source: Human (Q160).
+- Question (Q160): « Lesquels de ces cas veux-tu modifier ? Plusieurs choix sont possibles. »
+- Answer: « A »
+- Chosen option (A): « Aucun. Les dix cas restent tels quels, et on ne corrige que la définition du glossaire. »
+- Option not chosen: (B) « Ceux-ci : donne les numéros, et ce que tu veux changer si tu le sais déjà. »
+- Interpretation: none of the ten cancellation cases changes; only the glossary definition of "Cancellation" is corrected.
+
+**Q161 (glossary approval, no decision)** — Question: « Me donnes-tu ton « oui » pour écrire cette définition dans `GLOSSARY.md` ? » Answer: « A. Oui, telle quelle ». Chosen option (A): « Oui, telle quelle. » Definition written in `GLOSSARY.md`: "The ending of a whole order, never at the customer's request: by the admin before delivery, by the admin at delivery after a delivery refusal or absence, or automatically when left unconfirmed (D33, D36, D38, D41, D98, D132, D158a)."
+
+**D163** — Source: Human (Q162). Corrects D161; completes D33.
+- Question (Q162): « Que fait-on de ce cas ? »
+- Context given with the question: « Tu as confirmé que la liste des dix cas est complète (D161). Une situation reste pourtant sans règle : une commande récupérée par le livreur, qui n'arrive jamais chez la cliente pour une raison qui ne vient pas d'elle. Par exemple, un article est perdu ou abîmé en route, ou le livreur ne livre pas. »
+- Options offered: (A) « On le note comme question ouverte métier, non bloquante, à trancher plus tard. », (B) « On le note comme question ouverte métier, **bloquante** : il faut le trancher avant que `/to-spec` puisse construire les statuts de commande. », (C) « On le tranche maintenant : je te pose les questions nécessaires, une à la fois. », (D) « Autre : précise ta réponse. »
+- Answer: « O va compter ça comme une annulation mais les comptes avec le livreur se font toujours hors appli »
+- Interpretation: an order picked up by the courier that does not reach the customer for a reason not coming from her (item lost or damaged en route, courier not delivering…) is cancelled by the admin: an eleventh cancellation case, after pickup and before any delivery. Accounts with the courier stay outside the application (D17).
+- Deduced (D35): if the order was paid online, only the items' price is refunded, never the delivery fees.
+- Deduced (D38): the customer is not restricted; the restriction follows only a refusal or an absence.
+
+**D164** — Source: Human (Q163). [HUMAIN]
+- Question (Q163): « Qui supporte la perte de cet article ? »
+- Context given with the question: « Dans ce onzième cas, un article perdu ou abîmé en route ne revient jamais vendable chez son vendeur ou sa vendeuse. Il n'a pas été livré, donc il n'entre jamais dans le dû (D3). Selon D64, son stock revient seulement quand l'admin enregistre que l'article est revenu chez son vendeur ou sa vendeuse. »
+- Answer: « A. Le vendeur »
+- Chosen option (A): « Le vendeur ou la vendeuse. L'article n'entre jamais dans son dû, comme en D153. Japandina se retourne vers le livreur hors de l'application, si elle le peut. »
+- Option not chosen: (B) « Japandina. L'admin enregistre l'article comme perdu en route, et son prix entre dans le dû du vendeur ou de la vendeuse. »
+- Interpretation: the loss of an item lost or damaged en route is borne by its seller: the item never enters the amount due; Japandina turns to the courier outside the application if it can. No "lost en route" record in the application.
+- Deduced (D64): a lost item is never recorded as back with its seller, so its stock does not come back.
+
+**D165** — Source: Human (Q164). Amends D64 for cancellations en route.
+- Question (Q164): « Que devient le stock d'un article qui revient après une annulation en route ? »
+- Answer: « A. Comme D65 »
+- Chosen option (A): « Comme D65 : l'admin indique si l'article est revendable, et le stock revient seulement si la réponse est oui. »
+- Option not chosen: (B) « Comme D64 tel quel : le stock revient dès que l'admin enregistre le retour de l'article. »
+- Interpretation: after a cancellation en route (D163), when an item comes back to its seller, the admin records whether it is resellable; stock comes back only if it is.
 
 ## Open questions
 
