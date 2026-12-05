@@ -1,8 +1,10 @@
 # Grilling report — 0001-foundation
 
 > Status: DRAFT — grilling in progress (topic 1 and its follow-ups covered,
-> D1–D41; topic 2 opened with Q39, unanswered; topic 3 not started). Not yet a
-> relay contract. Paused with a handoff: `docs/handoff/2026-12-05-0001-foundation-grilling.md`.
+> D1–D41; topic 2 covered, D39 and D42–D60, except OQ10 which waits for the
+> order statuses; topic 3 not started). Not yet a relay contract. Paused with a
+> handoff: `docs/handoff/2026-12-05-0001-foundation-grilling-topic-2.md` (first
+> pause: `docs/handoff/2026-12-05-0001-foundation-grilling.md`).
 > Branch: `feature/0001-foundation`. Classification: unknown domain.
 > Input: `docs/inputs/japandina-build-plan-v1.0.md` (starting point only; no rule
 > from it is accepted unless confirmed below).
@@ -68,8 +70,9 @@
 - Answer: « A. Si c'est un paiement en espèces, on confirmera avec l'acheteuse par quel moyen elle veut qu'on lui rembourse »
 - Chosen option (A): « Par l'application. L'application déclenche le remboursement par le moyen de paiement d'origine (Wave, Orange Money, carte), via le prestataire. Cela suppose que chaque prestataire le permette, ce que je vérifierais. »
 - Interpretation: the application triggers the refund through the original payment provider. For a cash payment, the refund means is agreed with the buyer.
+- Correction after D39 (validated by the human): the rule applies to Wave and Orange Money. The bank card cited in the chosen option is moot in V1 (D39, H9).
 
-**D8** — Moved to open question OQ2 (not a decision while V1 payment methods are undecided). Kept here so the numbering stays stable.
+**D8** — Moved to open question OQ2 (not a decision while V1 payment methods are undecided). Kept here so the numbering stays stable. Moot by D39 (no bank transfer in V1), see R2 (validated by the human).
 
 **D9** — Source: Human (Q9).
 - Question (Q9): « Le remboursement d'une acheteuse qui a payé en espèces est-il enregistré dans l'application ? »
@@ -263,7 +266,14 @@
 - Answer: « Oui, décidé »
 - Interpretation: a cash-on-delivery order refused without a reason, or whose buyer is absent, is cancelled by the admin; the items go back to the sellers; the buyer owes nothing; the courier's trip is settled outside the application. From the first refusal or absence, the buyer can no longer pay cash on delivery. Decided threshold. Recognising the buyer depends on topic 3 (buyer account); whether the restriction can be lifted: OQ5.
 
-**D39** — Reserved for Q39 (« Quels moyens de paiement la V1 propose-t-elle ? »), first question of topic 2: asked, not answered yet. Kept here so the numbering stays stable.
+**D39** — Source: Human (Q39). [HUMAIN] Topic 2 (V1 scope); recorded here so the numbering stays stable.
+- Question (Q39): « Quels moyens de paiement la V1 propose-t-elle ? »
+- Answer: « A,B,E »
+- Chosen option (A): « Wave. »
+- Chosen option (B): « Orange Money. »
+- Chosen option (E): « Paiement à la livraison, en espèces. »
+- Options not chosen: (C) « Carte bancaire. Le choix du prestataire est technique ; le build plan cite Stripe. », (D) « Virement bancaire. Si tu le gardes, OQ2 (comment on rembourse un virement) devra être posée. Sinon, le virement passe hors périmètre (H1). », (F) « Autre (précise lequel). »
+- Interpretation: V1 offers three payment methods: Wave, Orange Money and cash on delivery. Bank card and bank transfer are not V1 payment methods (H9, and H1 pending the human's review of topic-1 items made moot).
 
 **D40** — Source: Human (Q40). [HUMAIN] Resolves OQ8; completes D37.
 - Question (Q40): « Une commande payée en ligne est refusée sans motif à la livraison : qui garde le prix payé, et que deviennent les articles ? »
@@ -279,21 +289,160 @@
 - Chosen option (A): « Annulation par l'admin. La commande est annulée (D33), et l'acheteuse est remboursée du prix des articles seulement (D34, D35). Les articles retournent chez les vendeuses. »
 - Interpretation: an order paid online whose buyer is absent at delivery is cancelled by the admin; the buyer is refunded the items' price only, never the delivery fees; the items go back to their sellers.
 
+### Topic 2 — Real V1 scope
+
+D39 (V1 payment methods) is recorded above, in its numbering slot.
+
+**D42** — Source: Human (Q42).
+- Question (Q42): « Les trois moyens de paiement retenus (Wave, Orange Money, paiement à la livraison) sont-ils tous disponibles dès l'ouverture du site, ou certains arrivent-ils plus tard dans la V1 ? »
+- Answer: « A. Les trois »
+- Chosen option (A): « Les trois dès l'ouverture. »
+- Interpretation: Wave, Orange Money and cash on delivery are all available when the site opens; none is phased in later.
+
+**D43** — Source: Human (Q43).
+- Question (Q43): « Par quels canaux l'application envoie-t-elle elle-même des notifications en V1 ? »
+- Answer: « A, B et C »
+- Chosen option (A): « WhatsApp. »
+- Chosen option (B): « SMS. »
+- Chosen option (C): « Email. »
+- Context given with the question: « Une notification, ici, est un message que l'application envoie toute seule, par exemple « commande reçue » ou « commande livrée ». Un message que l'admin écrit à la main n'en est pas une. »
+- Interpretation: in V1 the application itself sends automatic notifications through WhatsApp, SMS and email. Recipients, events and which channel serves which recipient/event are asked next.
+
+**D44** — Source: Human (Q44).
+- Question (Q44): « Qui reçoit des notifications de l'application en V1 ? »
+- Answer: « A, B, C »
+- Chosen option (A): « L'acheteuse. »
+- Chosen option (B): « Le vendeur ou la vendeuse dont un article est concerné. »
+- Chosen option (C): « L'admin (toi, ou le gérant). »
+- Interpretation: the buyer, the seller whose item is concerned, and the admin all receive notifications. Which events notify whom, and through which channel: OQ10, asked after the order statuses (topic 3).
+
+**D45** — Source: Human (Q45).
+- Question (Q45): « En V1, les acheteuses peuvent-elles noter et commenter les produits, de façon visible par tous ? »
+- Answer: « A »
+- Chosen option (A): « Oui : une note de 1 à 5 et un commentaire facultatif, visibles par tous sur la fiche produit. »
+- Interpretation: in V1 a review is a rating from 1 to 5 with an optional comment, public on the product page. Who may leave a review ("verifiable") and moderation: topic 3.
+
+**D46** — Source: Human (Q46).
+- Question (Q46): « Quelles statistiques l'application montre-t-elle en V1 ? »
+- Answer: « A,B,C »
+- Chosen option (A): « Les ventes : nombre d'articles vendus et montant, par produit, par vendeur ou vendeuse, et par période. »
+- Chosen option (B): « Les clics sur le bouton WhatsApp des fiches produit. »
+- Chosen option (C): « La provenance des commandes : TikTok, WhatsApp, accès direct au site ou autre. »
+- Options not chosen: (D) « Les visites des fiches produit. », (E) « Aucune statistique en V1. »
+- Interpretation: V1 statistics are sales (items sold and amount, by product, seller and period), clicks on the product page WhatsApp button, and order source (TikTok, WhatsApp, direct, other). Product page visits are not counted (H10). When an item counts as "sold" for statistics is not yet defined.
+
+**D47** — Source: Human (Q47).
+- Question (Q47): « Qui voit les statistiques ? »
+- Answer: « B »
+- Chosen option (B): « L'admin voit tout. Chaque vendeur ou vendeuse voit seulement les ventes de ses propres produits. »
+- Interpretation: the admin sees all statistics for all products; each seller sees only the sales statistics of her own products, not WhatsApp clicks nor order source.
+
+**D48** — Source: Human (Q48).
+- Question (Q48): « En V1, l'application est-elle proposée en anglais en plus du français ? »
+- Answer: « C »
+- Chosen option (C): « Non : la V1 est en français seulement. »
+- Interpretation: V1 is French only, for every audience (public site, seller space, back-office). English is out of scope (H11).
+
+**D49** — Source: Human (Q49).
+- Question (Q49): « Comment une acheteuse trouve-t-elle un produit sur le site en V1 ? »
+- Answer: « B »
+- Chosen option (B): « Par une recherche par mots-clés et des filtres (catégorie, prix, vendeur ou vendeuse, disponibilité), en plus de la navigation par catégories. »
+- Interpretation: buyers find products through category browsing, keyword search, and filters on category, price, seller and availability.
+
+**D50** — Source: Human (Q50).
+- Question (Q50): « Comment les catégories sont-elles organisées ? »
+- Answer: « B »
+- Chosen option (B): « Chaque produit est dans une seule catégorie. Les catégories peuvent avoir des sous-catégories (ex. Mode › Chaussures). »
+- Interpretation: each product belongs to exactly one category; categories can have subcategories. Maximum depth, and whether a product may sit in a parent category that has subcategories, are not yet decided.
+
+**D51** — Source: Human (Q51).
+- Question (Q51): « Qui crée, renomme et supprime les catégories ? »
+- Answer: « A. L'admin seul »
+- Chosen option (A): « L'admin seul. »
+- Interpretation: only the admin creates, renames and deletes categories; sellers cannot propose one.
+
+**D52** — Source: Human (Q52).
+- Question (Q52): « Combien de niveaux les catégories peuvent-elles avoir, et un produit peut-il être rangé dans une catégorie qui a des sous-catégories ? »
+- Answer: « A »
+- Chosen option (A): « Deux niveaux au plus (catégorie › sous-catégorie). Un produit est toujours rangé au niveau le plus bas : dans une sous-catégorie s'il en existe, sinon dans la catégorie. »
+- Interpretation: at most two levels (category › subcategory). A product always sits at the lowest level: in a subcategory when its category has any, otherwise in the category itself. What happens to products when the admin adds a subcategory to a category that already holds products, or deletes a category that holds products, is an edge case to ask later (OQ11).
+
+**D53** — Source: Human (Q53).
+- Question (Q53): « En V1, un produit peut-il exister en plusieurs variantes (par exemple plusieurs tailles ou plusieurs couleurs) ? »
+- Answer: « C. »
+- Chosen option (C): « Oui, selon des caractéristiques que le vendeur ou la vendeuse nomme librement. »
+- Interpretation: a product can have variants, defined by attributes the seller names freely (not a fixed list). Price and stock per variant, number of attributes per product, and buyer personalisation are asked next.
+
+**D54** — Source: Human (Q54).
+- Question (Q54): « Chaque variante d'un produit a-t-elle son propre prix et son propre stock ? »
+- Answer: « B »
+- Chosen option (B): « Même prix pour toutes les variantes, mais un stock propre à chacune. »
+- Interpretation: all variants of a product share the product's price; each variant has its own stock.
+
+**D55** — Source: Human (Q55).
+- Question (Q55): « Un produit peut-il combiner plusieurs caractéristiques à la fois, par exemple une taille et une couleur ? »
+- Answer: « A »
+- Chosen option (A): « Non, une seule caractéristique par produit. Exemple : la taille seulement, avec S, M et L. »
+- Interpretation: a product has at most one variant attribute (freely named, D53); each of its values is a variant with its own stock (D54). No combinations of attributes.
+
+**D56** — Source: Human (Q56).
+- Question (Q56): « En V1, une acheteuse peut-elle personnaliser un article quand elle commande, par exemple avec un prénom brodé, une gravure ou une mesure ? »
+- Answer: « A »
+- Chosen option (A): « Non, pas de personnalisation en V1. »
+- Interpretation: no buyer personalisation in V1 (H12).
+
+**D57** — Source: Human (Q57).
+- Question (Q57): « En V1, les vendeurs et vendeuses ont-ils leur propre accès à l'application ? »
+- Answer: « A »
+- Chosen option (A): « Oui. Chacun a un compte personnel pour gérer ses produits, voir ses commandes et voir ses ventes (D47). »
+- Interpretation: every seller has a personal account to manage her products, see her orders and see her sales statistics. What she may do alone vs. under admin validation: topic 3.
+
+**D58** — Source: Human (Q58).
+- Question (Q58): « Que voit un vendeur ou une vendeuse d'une commande qui contient ses articles ? »
+- Answer: « C »
+- Chosen option (C): « Comme A, plus le nom, le téléphone et l'adresse de l'acheteuse. »
+- Option A, referenced by C: « Seulement ses propres articles (produit, variante, quantité) et l'état de la commande, sans aucune information sur l'acheteuse. »
+- Interpretation: a seller sees, for each order containing her items, only her own items (product, variant, quantity), the order's state, and the buyer's name, phone number and address. She does not see other sellers' items. This gives sellers access to buyers' personal data: to keep in view for the personal-data topic (topic 3).
+
+**D59** — Source: Human (Q59). Resolves OQ3.
+- Question (Q59): « Qui voit le dû et le solde d'un vendeur ou d'une vendeuse (D2) ? »
+- Answer: « B »
+- Chosen option (B): « L'admin, et chaque vendeur ou vendeuse pour son propre dû et son propre solde. »
+- Option not chosen: (C) « Comme B, et le vendeur ou la vendeuse voit aussi le détail des reversements enregistrés (montant, date, moyen). »
+- Interpretation: the admin sees every seller's amount due and balance; each seller sees her own amount due and balance, but not the detail of recorded payouts.
+
+**D60** — Source: Human (Q60).
+- Question (Q60): « Comment l'application sait-elle d'où vient une commande (TikTok, WhatsApp, accès direct, autre) pour la statistique de provenance (D46) ? »
+- Answer: « A »
+- Chosen option (A): « Automatiquement : les liens partagés sur TikTok ou WhatsApp portent une marque de provenance, et une commande passée sans lien marqué compte comme « accès direct ». »
+- Interpretation: order source is detected automatically from a source marker carried by the links shared on TikTok or WhatsApp; an order placed without a marked link counts as "direct". The buyer is not asked. Source of an order taken through WhatsApp (topic 3) to confirm then.
+
 ## Open questions
 
-- **OQ1** — technical, non-blocking for the grilling, for `/architect`: verify that Wave, Orange Money and Stripe allow refunds through their API (D7). If one does not, D7 goes back to the human for that method.
-- **OQ2** — blocking, attached to topic 2 (V1 payment methods): refund of a bank-transfer payment. Asked as Q8 (« Comment rembourse-t-on une acheteuse qui a payé par virement ? »); the answer was « C. », chosen option (C): « Sans objet. Le virement sort du périmètre de la V1. La question reviendra alors avec le sujet 2, sur les moyens de paiement. » It stays open until topic 2 decides whether bank transfer is a V1 payment method; if it is, the refund rule must be asked again.
-- **OQ3** — non-blocking: who sees a seller's balance (admin only, or each seller for her own) (D2).
+- **OQ1** — technical, non-blocking for the grilling, for `/architect`: verify that Wave and Orange Money allow refunds through their API (D7). If one does not, D7 goes back to the human for that method. See also OQ12, OQ13. Corrected after D39 (validated by the human): Stripe removed, bank card is not a V1 payment method (H9).
+- **OQ2** — RESOLVED by D39 (moot: bank transfer is not a V1 payment method), deferred as R2 (validated by the human). Was: blocking, attached to topic 2 (V1 payment methods): refund of a bank-transfer payment. Asked as Q8 (« Comment rembourse-t-on une acheteuse qui a payé par virement ? »); the answer was « C. », chosen option (C): « Sans objet. Le virement sort du périmètre de la V1. La question reviendra alors avec le sujet 2, sur les moyens de paiement. » It stays open until topic 2 decides whether bank transfer is a V1 payment method; if it is, the refund rule must be asked again.
+- **OQ3** — RESOLVED by D59. Was: who sees a seller's balance (admin only, or each seller for her own) (D2).
 - **OQ4** — blocking for the refund computation: remainder of an uneven equal split of refunded delivery fees (e.g. 2 000 FCFA between 3 sellers) (D25). To ask with edge cases.
 - **OQ5** — non-blocking: can the cash-on-delivery restriction of a buyer be lifted, and by whom (D38). To ask with edge cases.
 - **OQ6** — blocking for D23: items of one order returned one after the other within the window; are delivery fees refunded when the last item makes the whole order returned. To ask with edge cases.
 - **OQ7** — blocking for D37: how the return window (D18) applies to an item refused at the door for a return reason, since that item was never delivered. To ask with edge cases.
 - **OQ8** — RESOLVED by D40. Was: an order paid online and refused without a reason is never delivered, so (D3) its items never enter the amount due; who keeps the price paid, and what becomes of the items?
 - **OQ9** — RESOLVED by D41. Was: order paid online whose buyer is absent at delivery; D37 covers only the refusal; which rule applies?
+- **OQ10** — blocking for notifications: which events notify the buyer, the seller and the admin, and through which channel (WhatsApp, SMS, email) (D43, D44). Depends on the order statuses (topic 3); asked after them.
+- **OQ11** — blocking for D52: what happens to the products of a category when the admin adds a first subcategory to it, or deletes a category (or subcategory) that holds products (D51, D52). To ask with edge cases.
+
+### External open questions — non-blocking for the grilling, for `/architect` and `/scope`
+
+Each one conditions the delivery of the features that depend on it.
+
+- **OQ12** — Wave: merchant account and API access (D39, D42). Conditions online payment by Wave and its refunds (D7).
+- **OQ13** — Orange Money: merchant account and API access (D39, D42). Conditions online payment by Orange Money and its refunds (D7).
+- **OQ14** — WhatsApp Business API: verified business account, approved message templates, cost (D43). Conditions WhatsApp notifications.
+- **OQ15** — SMS provider: choice and cost (D43). Conditions SMS notifications.
 
 ## Out of scope
 
-- **H1** — Bank transfer as a V1 payment method: candidate only, pending OQ2 / topic 2. Not yet out of scope.
+- **H1** — Bank transfer as a V1 payment method (D39). Confirmed out of scope by D39 (validated by the human); was a candidate pending OQ2 / topic 2.
 - **H2** — Payout execution inside the application (D1).
 - **H3** — Courier accounting inside the application: fees owed to the courier and cash he holds (D17).
 - **H4** — Courier account or access to the application (D16).
@@ -301,10 +450,15 @@
 - **H6** — Cancellation by the buyer, or at the buyer's request (D33).
 - **H7** — Partial cancellation of an order (D36).
 - **H8** — Commission taken by Japandina (D20).
+- **H9** — Bank card payment, in V1 (D39).
+- **H10** — Product page visit statistics, in V1 (D46).
+- **H11** — English, or any language other than French, in V1 (D48).
+- **H12** — Buyer personalisation of an item at order time, in V1 (D56).
 
 ## Deferred decisions
 
 - **R1** — Who pays the courier when delivery is free (D22). Criterion: decide when free delivery enters scope (announced for V2).
+- **R2** — Refund of a bank-transfer payment (OQ2, D8). Criterion: decide if bank transfer enters scope (D39, H1).
 
 ## Glossary proposals — awaiting the human's explicit "oui"
 
