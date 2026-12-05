@@ -1,0 +1,329 @@
+# Grilling report — 0001-foundation
+
+> Status: DRAFT — grilling in progress (topic 1 and its follow-ups covered,
+> D1–D41; topic 2 opened with Q39, unanswered; topic 3 not started). Not yet a
+> relay contract. Paused with a handoff: `docs/handoff/2026-12-05-0001-foundation-grilling.md`.
+> Branch: `feature/0001-foundation`. Classification: unknown domain.
+> Input: `docs/inputs/japandina-build-plan-v1.0.md` (starting point only; no rule
+> from it is accepted unless confirmed below).
+> Documents read before grilling: the build plan only. No `GLOSSARY.md`,
+> `docs/adr/` or `docs/specs/` existed.
+
+## How to read this report
+
+- Each decision gives: the original question (French, copied from the grilling),
+  the human answer quoted exactly (French), and, when the answer is a letter, the
+  full text of the chosen option (French, copied from the question). The
+  interpretation is a separate field, in English.
+- Identifiers are stable and never reused. `Qn` is the number of the question
+  asked during the grilling (used as the decision source). Open questions use
+  `OQn` so they do not collide with `Qn`.
+- Source of every decision below: Human (Qn). [HUMAIN] marks a decision with
+  financial impact.
+
+## Decisions
+
+### Topic 1 — Money collection, payouts, returns, delivery
+
+**D1** — Source: Human (Q1). [HUMAIN]
+- Question (Q1): « Qui encaisse l'argent d'une commande qui contient des produits de plusieurs vendeuses ? »
+- Answer: « A. Caisse centrale, le reversement se fera entre l'admin ou le gérant (moi) et les vendeuses (donc hors du système) »
+- Chosen option (A): « Caisse centrale. Japandina reçoit tout le paiement de la commande. Elle reverse ensuite à chaque vendeuse sa part, à la main. Le reversement devient une notion à tracer (qui, combien, quand, pour quels articles). »
+- Interpretation: Japandina collects the full payment of every order (central collection). Payouts to sellers happen outside the application, between the admin/manager and each seller.
+
+**D2** — Source: Human (Q2). [HUMAIN]
+- Question (Q2): « Que doit savoir l'application sur ce qui revient à chaque vendeuse ? »
+- Answer: « C. »
+- Chosen option (C): « Le dû et un enregistrement manuel. Comme B, et l'admin note dans l'application qu'un reversement a été fait : montant, date, moyen. L'argent circule toujours hors de l'application. Le solde restant à reverser devient visible, pour toi et éventuellement pour la vendeuse. »
+- Option B, referenced by C: « Le dû seulement. L'application montre, par vendeuse, ce que ses articles vendus ont rapporté sur une période. Elle n'enregistre pas les reversements. »
+- Interpretation: the application computes each seller's amount due from her sold items; the admin manually records each payout made outside the application (amount, date, means); the remaining balance to pay out is visible. Who sees the balance (admin only, or each seller for her own) is not decided (see OQ3).
+
+**D3** — Source: Human (Q3). [HUMAIN]
+- Question (Q3): « À quel moment un article vendu compte-t-il dans ce qui est dû à sa vendeuse ? »
+- Answer: « E. »
+- Chosen option (E): « Livré, payé, et délai de retour écoulé. Comme D, une fois passé un délai de retour (sa durée serait décidée plus tard). »
+- Option D, referenced by E: « Livré et payé. L'article compte seulement quand il est à la fois livré et payé. »
+- Interpretation: an item counts only once it is delivered, its payment has been received by Japandina, and the return window has elapsed.
+
+**D4** — Source: Human (Q4).
+- Question (Q4): « Qu'est-ce qu'un retour en V1, et pour quels motifs l'acheteuse peut-elle en faire un ? »
+- Answer: « B. »
+- Chosen option (B): « Retour pour défaut seulement. Le retour est accepté seulement si l'article est défectueux, abîmé, non conforme à sa fiche, ou si ce n'est pas le bon article. »
+- Interpretation: a return is accepted only for a defective, damaged, non-conforming (vs. its product page) or wrong item. No return without a reason.
+
+**D5** — Source: Human (Q5).
+- Question (Q5): « Qui décide qu'une demande de retour est fondée ? »
+- Answer: « A. »
+- Chosen option (A): « L'admin seul. Toi (ou le gérant) décides. La vendeuse est informée. »
+- Interpretation: the admin alone decides; the seller is informed.
+
+**D6** — Source: Human (Q6). [HUMAIN]
+- Question (Q6): « Quand un retour est accepté, qu'obtient l'acheteuse ? »
+- Answer: « A. »
+- Chosen option (A): « Le remboursement seulement. L'acheteuse est remboursée du prix de l'article. »
+- Interpretation: refund of the item's price only. No exchange, no store credit. Delivery fees are refunded only when the whole order is returned (D23).
+
+**D7** — Source: Human (Q7). [HUMAIN]
+- Question (Q7): « Comment le remboursement est-il fait ? »
+- Answer: « A. Si c'est un paiement en espèces, on confirmera avec l'acheteuse par quel moyen elle veut qu'on lui rembourse »
+- Chosen option (A): « Par l'application. L'application déclenche le remboursement par le moyen de paiement d'origine (Wave, Orange Money, carte), via le prestataire. Cela suppose que chaque prestataire le permette, ce que je vérifierais. »
+- Interpretation: the application triggers the refund through the original payment provider. For a cash payment, the refund means is agreed with the buyer.
+
+**D8** — Moved to open question OQ2 (not a decision while V1 payment methods are undecided). Kept here so the numbering stays stable.
+
+**D9** — Source: Human (Q9).
+- Question (Q9): « Le remboursement d'une acheteuse qui a payé en espèces est-il enregistré dans l'application ? »
+- Answer: « A. Oui »
+- Chosen option (A): « Oui. L'admin enregistre le remboursement : montant, date, moyen convenu. Le retour reste « à rembourser » tant que rien n'est enregistré. »
+- Interpretation: the admin records the cash refund (amount, date, agreed means). The return stays "to be refunded" until it is recorded.
+
+**D10** — Source: Human (Q10, revised by Q21). [HUMAIN]
+- Question (Q10): « À quel moment un paiement en espèces à la livraison est-il considéré comme reçu par Japandina ? »
+- First answer, replaced: « A. Remise au livreur »
+- First chosen option (A), replaced: « À la remise au livreur. Le paiement est reçu quand l'acheteuse remet l'argent à la personne qui livre. La livraison et le paiement sont alors enregistrés ensemble. »
+- Revised by D21 (see there for the quoted answer).
+- Interpretation (current): a cash-on-delivery payment counts as received when the cash reaches the admin and the admin records it.
+
+**D11** — Source: Human (Q11).
+- Question (Q11): « Les produits du fondateur sont-ils traités comme ceux d'une vendeuse ? »
+- Answer: « A. Comme un vendeur »
+- Chosen option (A): « Comme une vendeuse. Le fondateur est une vendeuse parmi les autres. Ses produits lui sont rattachés, et l'application calcule son dû et son solde comme pour les autres. »
+- Interpretation: the founder is a seller like the others; his amount due and balance are computed the same way.
+
+**D12** — Source: Human (Q12).
+- Question (Q12): « Les frais de livraison payés par l'acheteuse entrent-ils dans le dû d'une vendeuse ? »
+- Answer: « C. »
+- Chosen option (C): « À celui ou celle qui livre. Si une vendeuse livre elle-même, les frais entrent dans son dû. »
+- Interpretation: delivery fees go to whoever delivers. With D15 (sellers never deliver), they go to the courier and never enter a seller's amount due. No free delivery in V1 (D22).
+
+**D13** — Source: Human (Q13, revised during the grilling).
+- Question (Q13): « Qui livre une commande ? »
+- First answer, replaced: « A »
+- First chosen option (A), replaced: « Chaque vendeuse ses articles. Chaque vendeuse livre elle-même ses propres articles. Une commande à trois vendeuses donne donc trois livraisons. »
+- Answer (revised): « Si une acheteuse commande des produits de deux vendeuses, on va s'arranger à ce que le livreur récupère les produits des deux vendeuses donc ce sera juste une livraison »
+- Interpretation: one order is one delivery, made by a courier who picks up the items at each seller concerned and delivers the buyer once.
+
+**D14 / Q14 — withdrawn.** Q14 (« Comment l'acheteuse paie-t-elle la livraison d'une commande à plusieurs vendeuses ? ») became moot after the revision of D13 (one delivery per order). Never answered; the number is not reused.
+
+**D15** — Source: Human (Q15).
+- Question (Q15): « Qui est le livreur ? »
+- Answer: « A »
+- Chosen option (A): « Un livreur extérieur. C'est une personne qui n'est ni vendeuse ni admin (indépendant, coursier…). L'admin le choisit pour chaque commande. Une vendeuse ne livre jamais. »
+- Interpretation: an external person, neither seller nor admin, chosen by the admin for each order. A seller never delivers.
+
+**D16** — Source: Human (Q16).
+- Question (Q16): « Le livreur a-t-il un accès à l'application ? »
+- Answer: « A. Pas d'accès »
+- Chosen option (A): « Pas d'accès. Le livreur prévient l'admin hors de l'application (WhatsApp, appel). L'admin enregistre la livraison et, en paiement à la livraison, l'encaissement des espèces. »
+- Interpretation: the courier has no account. He notifies the admin outside the application; the admin records the delivery and, for cash on delivery, the cash collection.
+
+**D17** — Source: Human (Q17).
+- Question (Q17): « Ce qui se passe entre Japandina et le livreur est-il suivi dans l'application ? »
+- Answer: « A. »
+- Chosen option (A): « Rien n'est suivi. Les comptes avec le livreur se font entièrement hors de l'application. »
+- Interpretation: fees owed to the courier and cash held by the courier are settled entirely outside the application.
+
+**D18** — Source: Human (Q18).
+- Question (Q18): « Quand commence le délai de retour, et combien de temps dure-t-il ? »
+- Answer (start): « A, à la livraison »
+- Chosen option (A): « À la livraison, telle que l'admin l'enregistre (D16). »
+- Answer (duration): « 24h »
+- Answer (status of the value): « Décidée »
+- Interpretation: the return window starts at delivery and lasts 24 hours; the duration is a decided rule, not a provisional value. It runs from the time the admin records the delivery (D32).
+
+**D19** — Source: Human (Q19).
+- Question (Q19): « Une demande de retour faite dans les 24 h, mais jugée plus tard, bloque-t-elle le dû de la vendeuse ? »
+- Answer: « A. Bloque le dû »
+- Chosen option (A): « La demande bloque le dû. Une demande faite dans le délai suspend l'entrée de l'article dans le dû jusqu'à la décision de l'admin. Si le retour est refusé, l'article entre dans le dû. S'il est accepté, il n'y entre jamais. »
+- Interpretation: a request made within the window suspends the item's entry into the amount due until the admin decides. Refused → the item enters the amount due; accepted → it never does.
+
+### Topic 1 — Follow-up questions
+
+**D20** — Source: Human (Q20). [HUMAIN]
+- Question (Q20): « Le dû d'une vendeuse vaut-il le prix complet de ses articles vendus ? »
+- Answer: « A. Prix complet »
+- Chosen option (A): « Prix complet. Le dû vaut le prix complet des articles. Japandina ne garde rien. »
+- Interpretation: a seller's amount due is the full price of her sold items; Japandina keeps no commission. Exception: refunded delivery fees (D24).
+- Deduced (D20 + D1): payment provider fees are borne by Japandina.
+
+**D21** — Source: Human (Q21). [HUMAIN] Revises D10.
+- Question (Q21): « Que se passe-t-il si le livreur ne remet pas à Japandina les espèces d'une commande ? »
+- Answer: « C. »
+- Chosen option (C): « On revient sur D10. Un paiement en espèces compte comme reçu seulement quand l'argent arrive chez l'admin, qui l'enregistre. »
+- Interpretation: a cash-on-delivery payment counts as received only when the cash reaches the admin and the admin records it. For such an order, delivery and payment are two separate facts, both recorded by the admin; with D3 the item enters the amount due once both are recorded and 24 h have passed since the recorded delivery. D17 is unchanged: only the arrival of an order's cash is recorded, not the courier's accounts.
+
+**D22** — Source: Human (Q22).
+- Question (Q22): « Quand la livraison est offerte, qui paie le livreur ? »
+- Answer: « On décidera ça dans la v2, dans la v1 pas de livraison offerte »
+- Interpretation: no free delivery in V1; the buyer always pays delivery fees. Who pays the courier when delivery is free is deferred (R1).
+
+**D23** — Source: Human (Q23). [HUMAIN]
+- Question (Q23): « Quand un retour est accepté, l'acheteuse récupère-t-elle aussi les frais de livraison qu'elle a payés ? »
+- Answer: « B. + Par contre si au moins un article n'est pas retourné, on ne le rembourse pas les frais de livraison »
+- Chosen option (B): « Le prix de l'article et les frais de livraison. L'acheteuse récupère aussi les frais de livraison de la commande. Pour une commande dont un seul article est retourné, il faudra une règle de partage. »
+- Interpretation: delivery fees are refunded only when every item of the order is returned and accepted. If at least one item is kept, only the price of the returned items is refunded; no fee split. Edge case to confirm: items returned one after the other within the window (OQ6).
+
+**D24** — Source: Human (Q24). [HUMAIN]
+- Question (Q24): « Quand les frais de livraison sont remboursés à l'acheteuse, qui en supporte le coût ? »
+- Answer: « C. »
+- Chosen option (C): « Les vendeuses de la commande. Le montant est retiré de leur dû. Cela touche à D20. »
+- Interpretation: refunded delivery fees are deducted from the amount due of the order's sellers. This is an explicit exception to D20, not a contradiction. Since the whole order was returned, its items never entered the amount due (D19): the deduction applies to the seller's other amounts due (see D26).
+
+**D25** — Source: Human (Q25). [HUMAIN]
+- Question (Q25): « Comment les frais de livraison remboursés sont-ils répartis entre les vendeuses d'une commande ? »
+- Answer: « A. Parts égales »
+- Chosen option (A): « Parts égales. Ici, 1 000 FCFA chacune. »
+- Interpretation: refunded delivery fees are split in equal shares between the order's sellers. Remainder of an uneven split: OQ4.
+
+**D26** — Source: Human (Q26). [HUMAIN]
+- Question (Q26): « Le solde d'une vendeuse peut-il devenir négatif ? »
+- Answer: « A »
+- Chosen option (A): « Oui. Le solde devient négatif. La somme est retenue sur ses dus futurs. Elle peut aussi la régler à Japandina hors de l'application, ce que l'admin enregistre. »
+- Interpretation: a seller's balance may be negative; it is offset against her future amounts due, or she settles it outside the application and the admin records the settlement.
+
+**D27** — Source: Human (Q27).
+- Question (Q27): « Qui récupère l'article retourné chez l'acheteuse, et qui paie ce déplacement ? »
+- Answer: « B. L'acheteuse »
+- Chosen option (B): « L'acheteuse. Elle rapporte l'article elle-même (chez la vendeuse, chez l'admin ou à un point convenu). »
+- Interpretation: the buyer brings the returned item back herself, by her own means and at her own cost. No courier is sent; the trip-cost sub-question is moot.
+
+**D28** — Source: Human (Q28).
+- Question (Q28): « Où l'acheteuse rapporte-t-elle l'article ? »
+- Answer: « A. »
+- Chosen option (A): « Chez la vendeuse de l'article. »
+- Interpretation: the buyer brings the returned item to its seller.
+
+**D29** — Source: Human (Q29). [HUMAIN]
+- Question (Q29): « À quel moment l'acheteuse est-elle remboursée ? »
+- Answer: « B. »
+- Chosen option (B): « Après le retour de l'article. Le remboursement attend que l'article soit rendu à la vendeuse. Il faudra alors savoir qui enregistre ce retour : la vendeuse dans l'application, ou l'admin après l'avoir appris de la vendeuse. »
+- Interpretation: the refund is triggered only once the item has been handed back to its seller.
+
+**D30** — Source: Human (Q30).
+- Question (Q30): « Qui enregistre que l'article a été rendu à la vendeuse ? »
+- Answer: « B. »
+- Chosen option (B): « L'admin, après que la vendeuse l'a prévenu hors de l'application. »
+- Interpretation: the seller notifies the admin outside the application; the admin records that the item was handed back. That record triggers the refund (D29).
+
+**D31** — Source: Human (Q31). [HUMAIN]
+- Question (Q31): « Que se passe-t-il si l'acheteuse ne rapporte jamais l'article ? »
+- Answer: « B. »
+- Chosen option (B): « Un délai de restitution. Passé un délai après l'acceptation (sa durée serait à fixer), le retour est annulé, l'article entre dans le dû et l'acheteuse n'est pas remboursée. »
+- Question (Q31, follow-up): « Combien de temps l'acheteuse a-t-elle pour rapporter l'article, à compter de l'acceptation du retour par l'admin ? Cette valeur est-elle décidée ou provisoire ? »
+- Answer: « 24h définitif »
+- Interpretation: the buyer has 24 hours from the admin's acceptance of the return (time of recording) to bring the item to its seller. Past that, the return is cancelled, the item enters the amount due and the buyer is not refunded. Decided value.
+
+**D32** — Source: Human (Q32). Confirms D18.
+- Question (Q32): « Le délai de retour de 24 h (D18) se compte-t-il à partir de l'heure réelle de la livraison, ou de l'heure à laquelle l'admin l'enregistre ? »
+- Answer: « A. Enregistrement »
+- Chosen option (A): « L'heure d'enregistrement. Le délai part du moment où l'admin enregistre la livraison. C'est ce que disait l'option choisie à Q18. »
+- Interpretation: the 24 h return window starts when the admin records the delivery.
+
+**D33** — Source: Human (Q33, revised by the clarification of Q35).
+- Question (Q33): « Une commande peut-elle être annulée avant la livraison, et par qui ? »
+- First answer, replaced: « B. L'admin seul »
+- First chosen option (B), replaced: « L'admin seul. L'admin annule, à la demande de l'acheteuse ou de sa propre initiative (rupture de stock, acheteuse injoignable…). »
+- Clarification question (Q35): « Peux-tu me dire laquelle de ces lectures est la bonne, ou en formuler une autre ? », after the answer « Non, j'avais dit que l'acheteuse ne pouvait pas annuler la commande une fois passée, seule l'admin peut le faire »
+- Answer (revised): « A. »
+- Chosen reading (A): « L'acheteuse ne peut même pas *demander* une annulation : une commande passée n'est annulée que pour une raison venant de Japandina (rupture, acheteuse injoignable…). D33 doit alors être corrigé dans ce sens. »
+- Interpretation: only the admin cancels an order, before delivery, and only for a reason on Japandina's side (stock-out, buyer unreachable…). The buyer can neither cancel nor request a cancellation.
+
+**D34** — Source: Human (Q34). [HUMAIN]
+- Question (Q34): « Quand une commande déjà payée en ligne est annulée, qu'est-ce qui est remboursé ? »
+- Answer: « Le prix des articles seulement, le déplacement du livreur pourra être géré hors du système, via une négocation avec le livreur »
+- Interpretation: when an order paid online is cancelled, the buyer is refunded the items' price only; delivery fees are not refunded. What the courier gets for a trip made or not is negotiated with him outside the application (in line with D17).
+
+**D35** — Source: Human (Q35, reformulated). [HUMAIN] Confirms D34.
+- Question (Q35, initial): « La règle D34 s'applique-t-elle aussi quand l'annulation ne vient pas de l'acheteuse ? » — led to the clarification recorded in D33.
+- Question (Q35, reformulated): « Quand l'admin annule une commande payée en ligne, l'acheteuse récupère-t-elle aussi les frais de livraison ? »
+- Answer: « A. Non, jamais »
+- Chosen option (A): « Non, jamais. D34 reste tel quel : seul le prix des articles est remboursé, quelle que soit la raison. »
+- Interpretation: on any cancellation of an order paid online, delivery fees are never refunded, whatever the reason.
+
+**D36** — Source: Human (Q36).
+- Question (Q36): « L'admin peut-il annuler une partie seulement d'une commande ? »
+- Answer: « A. Toute la commande »
+- Chosen option (A): « Non, toute la commande. L'admin annule la commande entière. L'acheteuse peut repasser une commande sans l'article manquant. »
+- Interpretation: a cancellation always covers the whole order; no partial cancellation.
+
+**D37** — Source: Human (Q37). [HUMAIN]
+- Question (Q37): « Que se passe-t-il quand l'acheteuse refuse la commande au moment de la livraison, ou qu'elle est absente ? »
+- Answer: « C. »
+- Chosen option (C): « Pas de remboursement en cas de refus. Si l'acheteuse refuse sans motif une commande payée en ligne, elle n'est pas remboursée. Un refus pour un motif de retour (D4), comme un article abîmé ou le mauvais article, suit les règles de retour. »
+- Interpretation: an order paid online and refused at delivery without a reason is not refunded; the items are left with the buyer and this counts as a normal delivery (D40). A refusal for a return reason (D4) follows the return rules. How the return window (D18, which starts at a recorded delivery) applies to an item refused at the door: OQ7.
+
+**D38** — Source: Human (Q38).
+- Question (Q38): « Et quand la commande est payable à la livraison et que l'acheteuse la refuse sans motif, ou est absente ? »
+- Answer: « A et C »
+- Chosen option (A): « Annulation par l'admin. La commande est annulée (D33) et les articles retournent chez les vendeuses. L'acheteuse ne doit rien, et le déplacement du livreur se règle hors de l'application. »
+- Chosen option (C): « L'acheteuse est restreinte. Comme A ou B, et l'acheteuse ne peut plus commander en paiement à la livraison, par exemple après un premier refus. Cela suppose de pouvoir la reconnaître : la question du compte acheteuse viendra au sujet 3. »
+- Question (Q38, follow-up): « À partir de combien de refus une acheteuse perd-elle le paiement à la livraison, et une absence compte-t-elle comme un refus ? Le seuil est-il décidé ou provisoire ? »
+- Answer: « Dès le 1er refus »
+- Question (Q38, last): « Une absence de l'acheteuse à la livraison compte-t-elle comme un refus, et ce seuil d'un refus est-il décidé ou provisoire ? »
+- Answer: « Oui, décidé »
+- Interpretation: a cash-on-delivery order refused without a reason, or whose buyer is absent, is cancelled by the admin; the items go back to the sellers; the buyer owes nothing; the courier's trip is settled outside the application. From the first refusal or absence, the buyer can no longer pay cash on delivery. Decided threshold. Recognising the buyer depends on topic 3 (buyer account); whether the restriction can be lifted: OQ5.
+
+**D39** — Reserved for Q39 (« Quels moyens de paiement la V1 propose-t-elle ? »), first question of topic 2: asked, not answered yet. Kept here so the numbering stays stable.
+
+**D40** — Source: Human (Q40). [HUMAIN] Resolves OQ8; completes D37.
+- Question (Q40): « Une commande payée en ligne est refusée sans motif à la livraison : qui garde le prix payé, et que deviennent les articles ? »
+- Answer: « Dans ce cas le produit ne revient pas, le livreur laisse le produit là-bas que l'acheteuse le veuille ou non »
+- Question (Q40, follow-up): « Les articles laissés malgré le refus comptent-ils comme une livraison normale ? »
+- Answer: « A. Livraison normale »
+- Chosen option (A): « Oui, livraison normale. L'admin enregistre la livraison. Le délai de retour de 24 h s'applique (D18), puis le prix entre dans le dû de la vendeuse (D3). L'acheteuse peut encore demander un retour pour un motif de défaut (D4) dans ce délai. »
+- Interpretation: when an order paid online is refused without a reason, the courier leaves the items with the buyer anyway; they do not go back to the sellers. This counts as a normal delivery recorded by the admin: the 24 h return window applies (D18, D32), the buyer may still request a return for a D4 reason within it, then the price enters the seller's amount due (D3).
+
+**D41** — Source: Human (Q41). [HUMAIN] Resolves OQ9.
+- Question (Q41): « Une commande est payée en ligne, et l'acheteuse est absente à la livraison : quelle règle s'applique ? »
+- Answer: « A. »
+- Chosen option (A): « Annulation par l'admin. La commande est annulée (D33), et l'acheteuse est remboursée du prix des articles seulement (D34, D35). Les articles retournent chez les vendeuses. »
+- Interpretation: an order paid online whose buyer is absent at delivery is cancelled by the admin; the buyer is refunded the items' price only, never the delivery fees; the items go back to their sellers.
+
+## Open questions
+
+- **OQ1** — technical, non-blocking for the grilling, for `/architect`: verify that Wave, Orange Money and Stripe allow refunds through their API (D7). If one does not, D7 goes back to the human for that method.
+- **OQ2** — blocking, attached to topic 2 (V1 payment methods): refund of a bank-transfer payment. Asked as Q8 (« Comment rembourse-t-on une acheteuse qui a payé par virement ? »); the answer was « C. », chosen option (C): « Sans objet. Le virement sort du périmètre de la V1. La question reviendra alors avec le sujet 2, sur les moyens de paiement. » It stays open until topic 2 decides whether bank transfer is a V1 payment method; if it is, the refund rule must be asked again.
+- **OQ3** — non-blocking: who sees a seller's balance (admin only, or each seller for her own) (D2).
+- **OQ4** — blocking for the refund computation: remainder of an uneven equal split of refunded delivery fees (e.g. 2 000 FCFA between 3 sellers) (D25). To ask with edge cases.
+- **OQ5** — non-blocking: can the cash-on-delivery restriction of a buyer be lifted, and by whom (D38). To ask with edge cases.
+- **OQ6** — blocking for D23: items of one order returned one after the other within the window; are delivery fees refunded when the last item makes the whole order returned. To ask with edge cases.
+- **OQ7** — blocking for D37: how the return window (D18) applies to an item refused at the door for a return reason, since that item was never delivered. To ask with edge cases.
+- **OQ8** — RESOLVED by D40. Was: an order paid online and refused without a reason is never delivered, so (D3) its items never enter the amount due; who keeps the price paid, and what becomes of the items?
+- **OQ9** — RESOLVED by D41. Was: order paid online whose buyer is absent at delivery; D37 covers only the refusal; which rule applies?
+
+## Out of scope
+
+- **H1** — Bank transfer as a V1 payment method: candidate only, pending OQ2 / topic 2. Not yet out of scope.
+- **H2** — Payout execution inside the application (D1).
+- **H3** — Courier accounting inside the application: fees owed to the courier and cash he holds (D17).
+- **H4** — Courier account or access to the application (D16).
+- **H5** — Free delivery above an order amount, in V1 (D22).
+- **H6** — Cancellation by the buyer, or at the buyer's request (D33).
+- **H7** — Partial cancellation of an order (D36).
+- **H8** — Commission taken by Japandina (D20).
+
+## Deferred decisions
+
+- **R1** — Who pays the courier when delivery is free (D22). Criterion: decide when free delivery enters scope (announced for V2).
+
+## Glossary proposals — awaiting the human's explicit "oui"
+
+Not written to `GLOSSARY.md`. Code name (English) / business term (French).
+
+| Code (EN) | Business term (FR) | Proposed definition |
+|---|---|---|
+| Seller | to choose: « vendeuse », « vendeur » or a neutral form | A person a product belongs to, who is owed the price of her sold items. The founder is one (D11). |
+| Central collection | Caisse centrale | The principle that Japandina receives the full payment of every order (D1). |
+| Amount due | Dû | What Japandina owes a seller for her items that are delivered, paid and past the return window (D3, D19). |
+| Payout | Reversement | A transfer made outside the application by the admin to a seller, and recorded in the application (D2). |
+| Seller balance | Solde | A seller's amount due minus the payouts already recorded. |
+| Return | Retour | A buyer's request, made within the return window, for a defective, damaged, non-conforming or wrong item (D4). |
+| Return window | Délai de retour | The 24 hours following delivery (D18). |
+| Refund | Remboursement | Giving the buyer back the price of an item whose return is accepted (D6). |
+| Courier | Livreur | An external person, chosen by the admin, who picks up the items at the sellers and delivers the order once (D13, D15). |
+| Restitution window | Délai de restitution | The 24 hours following the admin's acceptance of a return, within which the buyer must bring the item back to its seller (D31). |
+| Cancellation | Annulation | The admin's ending of a whole order before its delivery, for a reason on Japandina's side (D33, D36). |
+| Delivery refusal | Refus de livraison | The buyer refusing the order at the door, or being absent, at delivery (D37, D38). |
+| Cash-on-delivery restriction | Restriction du paiement à la livraison | The state of a buyer who may no longer pay cash on delivery, after a first delivery refusal (D38). |
+
+Set aside for the "actors" topic: admin / gérant, acheteuse / client, commande / livraison.
