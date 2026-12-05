@@ -148,6 +148,16 @@ Valeurs non renseignées : ne les devine jamais, demande-les.
 - Emploie les noms de statut exacts des fichiers dans tes comptes rendus.
 - Pas de déploiement pour l'instant : une milestone s'arrête au push de main.
 
+### MCP
+- context7 : avant d'utiliser l'API d'une bibliothèque, vérifie-la dans
+  Context7 (ou node_modules/next/dist/docs/ pour Next.js), jamais de mémoire.
+- next-devtools : pour les erreurs, routes et logs du serveur de dev en cours.
+- playwright : pour /check verify et l'exploration, uniquement sur localhost.
+- neon : uniquement le projet Neon de Japandina. Tests et répétitions G-Irr
+  sur une branche Neon temporaire, supprimée ensuite. Ne supprime jamais un
+  projet ni la branche principale. Toute écriture ou destruction hors d'une
+  branche temporaire suit les règles G-Irr.
+
 ### Outils
 - Pack Matt Pocock : plugin mattpocock-skills@claude-plugins-official, version
   1.3.1, commit installé 49dd158d1076134a641b33efb035946536778336 (différent du
@@ -155,3 +165,9 @@ Valeurs non renseignées : ne les devine jamais, demande-les.
   « chaîne d'approvisionnement » : diff du skill, commit noté).
 - Pack JS Mastery : jsmastery-pro/skills dans .claude/skills/, sans version
   publiée, commit 43b69e44c9ca905fe3a3418ccdf4102255e20d40 (skills-lock.json).
+- MCP context7 : serveur distant http https://mcp.context7.com/mcp (pas de
+  version épinglable côté client).
+- MCP neon : serveur distant http https://mcp.neon.tech/mcp, OAuth au premier
+  usage (pas de version épinglable côté client).
+- MCP playwright : @playwright/mcp@0.0.86 (npx via cmd /c, .mcp.json).
+- MCP next-devtools : next-devtools-mcp@0.4.2 (npx via cmd /c, .mcp.json).
