@@ -42,7 +42,7 @@ An order agreed on WhatsApp and entered by the admin, paid cash on delivery (D85
 Where an order comes from: TikTok, WhatsApp, direct or other (D46, D60, D89).
 
 **Cancellation** — « annulation »:
-The ending of a whole order before its delivery, by the admin for a reason on Japandina's side, or automatically when left unconfirmed (D33, D36, D98).
+The ending of a whole order, never at the customer's request: by the admin before delivery, by the admin at delivery after a delivery refusal or absence, or automatically when left unconfirmed (D33, D36, D38, D41, D98, D132, D158a).
 
 **Delivery refusal** — « refus de livraison »:
 The customer refusing the order at the door, or being absent, at delivery (D37, D38).
