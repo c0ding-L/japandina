@@ -4,7 +4,8 @@
 > D1–D41; topic 2 covered, D39 and D42–D60, except OQ10 which waits for the
 > order statuses; topic 3a covered, D61–D97: stock, validation, order statuses,
 > WhatsApp orders, notifications, resolving OQ10). Not yet a relay contract.
-> Next numbers: Q98, D98, OQ19, H17, R3. Paused with a
+> Next numbers: Q98, D98, OQ19, H17, R3. Latest handoff:
+> `docs/handoff/2026-12-05-0001-foundation-grilling-topic-3a.md`. Paused with a
 > handoff: `docs/handoff/2026-12-05-0001-foundation-grilling-topic-2.md` (first
 > pause: `docs/handoff/2026-12-05-0001-foundation-grilling.md`).
 > Branch: `feature/0001-foundation`. Classification: unknown domain.
