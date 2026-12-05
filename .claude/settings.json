@@ -2,5 +2,24 @@
   "attribution": {
     "commit": "",
     "pr": ""
+  },
+  "permissions": {
+    "ask": [
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(rm -r *)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(prisma migrate *)",
+      "Bash(npx prisma migrate *)",
+      "Bash(npm exec prisma migrate *)",
+      "PowerShell(Remove-Item *-Recurse*)",
+      "PowerShell(rm *-r*)",
+      "PowerShell(git reset --hard*)",
+      "PowerShell(git clean *)",
+      "PowerShell(prisma migrate *)",
+      "PowerShell(npx prisma migrate *)",
+      "PowerShell(npm exec prisma migrate *)"
+    ]
   }
 }
