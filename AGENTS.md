@@ -157,3 +157,9 @@ Valeurs non renseignées : ne les devine jamais, demande-les.
   « chaîne d'approvisionnement » : diff du skill, commit noté).
 - Pack JS Mastery : jsmastery-pro/skills dans .claude/skills/, sans version
   publiée, commit 43b69e44c9ca905fe3a3418ccdf4102255e20d40 (skills-lock.json).
+- Mod claude-reflect : reflect-mod@claude-reflect-marketplace (BayramAnnakov/
+  claude-reflect), version 3.3.0, portée utilisateur, commit installé
+  b6c42326903af3dd2bf3772b979730a44d8548ca, installé le 2026-12-05. Ne pas
+  mettre à jour sans le décider (même checklist). Ses règles se sauvent en
+  portée « Global » ; une règle du projet passe par AGENTS.md, jamais par
+  CLAUDE.md.
