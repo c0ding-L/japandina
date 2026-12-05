@@ -1,13 +1,19 @@
 # Grilling report — 0001-foundation
 
-> Status: DRAFT — grilling in progress (topic 1 and its follow-ups covered,
-> D1–D41; topic 2 covered, D39 and D42–D60, except OQ10 which waits for the
-> order statuses; topic 3a covered, D61–D97: stock, validation, order statuses,
-> WhatsApp orders, notifications, resolving OQ10; topic 3b covered, D98–D137:
-> unconfirmed orders, buyer account, reviews, warranty, terms and personal data,
-> sample data, edge cases OQ4–OQ7, OQ11, OQ17, OQ18). Not yet a relay contract.
-> Next numbers: Q138, D138, OQ22, H20, R4. Latest handoff:
-> `docs/handoff/2026-12-05-0001-foundation-grilling-topic-3a.md`. Paused with a
+> Status: Relay contract — grilling complete (topic 1 and its follow-ups,
+> D1–D41; topic 2, D39 and D42–D60; topic 3a, D61–D97: stock, validation, order
+> statuses, WhatsApp orders, notifications; topic 3b, D98–D137: unconfirmed
+> orders, buyer account, reviews, warranty, terms and personal data, sample data,
+> edge cases; topic 3c, D139–D150: sample data removal, actors, glossary terms,
+> and the reopening criterion of R3; critical review follow-ups, D152–D160).
+> Final review done: stale references are
+> corrected by "Update after the final review" lines, the interpretations they
+> follow are unchanged. `GLOSSARY.md` written after the human's « oui » (Q151).
+> No blocking open question remains: OQ1, OQ12–OQ16 and OQ19–OQ21 are for
+> `/architect` and `/scope`; OQ22 is business, non-blocking.
+> Next numbers: Q159, D161, OQ23, H20, R4. Latest handoff:
+> `docs/handoff/2026-12-05-0001-foundation-grilling-closed.md` (before it:
+> `docs/handoff/2026-12-05-0001-foundation-grilling-topic-3a.md`). Paused with a
 > handoff: `docs/handoff/2026-12-05-0001-foundation-grilling-topic-2.md` (first
 > pause: `docs/handoff/2026-12-05-0001-foundation-grilling.md`).
 > Branch: `feature/0001-foundation`. Classification: unknown domain.
@@ -27,6 +33,14 @@
   `OQn` so they do not collide with `Qn`.
 - Source of every decision below: Human (Qn). [HUMAIN] marks a decision with
   financial impact.
+- Correction after D148 and the glossary (final review): the business term for
+  the person who buys is « client » / « cliente », code name `Customer`.
+  « Acheteuse » in quotes, and "buyer" in English interpretations, name that same
+  actor; quotes and interpretations stay as written. [HUMAIN] also marks
+  decisions with legal impact (D116, D119), as their own lines say.
+- Correction after the critical review: some decisions now have the source
+  "Deduced" (the rules cited in brackets), confirmed by the human where stated
+  (D158a–D158c), or not asked (D159, D160).
 
 ## Decisions
 
@@ -44,6 +58,7 @@
 - Chosen option (C): « Le dû et un enregistrement manuel. Comme B, et l'admin note dans l'application qu'un reversement a été fait : montant, date, moyen. L'argent circule toujours hors de l'application. Le solde restant à reverser devient visible, pour toi et éventuellement pour la vendeuse. »
 - Option B, referenced by C: « Le dû seulement. L'application montre, par vendeuse, ce que ses articles vendus ont rapporté sur une période. Elle n'enregistre pas les reversements. »
 - Interpretation: the application computes each seller's amount due from her sold items; the admin manually records each payout made outside the application (amount, date, means); the remaining balance to pay out is visible. Who sees the balance (admin only, or each seller for her own) is not decided (see OQ3).
+- Update after the final review (stale reference, interpretation above unchanged): OQ3 is resolved by D59: the admin sees every balance; each seller sees their own, without payout details.
 
 **D3** — Source: Human (Q3). [HUMAIN]
 - Question (Q3): « À quel moment un article vendu compte-t-il dans ce qui est dû à sa vendeuse ? »
@@ -76,6 +91,7 @@
 - Chosen option (A): « Par l'application. L'application déclenche le remboursement par le moyen de paiement d'origine (Wave, Orange Money, carte), via le prestataire. Cela suppose que chaque prestataire le permette, ce que je vérifierais. »
 - Interpretation: the application triggers the refund through the original payment provider. For a cash payment, the refund means is agreed with the buyer.
 - Correction after D39 (validated by the human): the rule applies to Wave and Orange Money. The bank card cited in the chosen option is moot in V1 (D39, H9).
+- Update after the critical review (interpretation above unchanged): a failed or refused Wave / Orange Money refund leaves the return "to be refunded"; the admin refunds outside the application by an agreed means and records it (D154).
 
 **D8** — Moved to open question OQ2 (not a decision while V1 payment methods are undecided). Kept here so the numbering stays stable. Moot by D39 (no bank transfer in V1), see R2 (validated by the human).
 
@@ -159,6 +175,7 @@
 - Answer: « C. »
 - Chosen option (C): « On revient sur D10. Un paiement en espèces compte comme reçu seulement quand l'argent arrive chez l'admin, qui l'enregistre. »
 - Interpretation: a cash-on-delivery payment counts as received only when the cash reaches the admin and the admin records it. For such an order, delivery and payment are two separate facts, both recorded by the admin; with D3 the item enters the amount due once both are recorded and 24 h have passed since the recorded delivery. D17 is unchanged: only the arrival of an order's cash is recorded, not the courier's accounts.
+- Update after the critical review (interpretation above unchanged): cash never handed over by the courier is the seller's loss: the item never enters the amount due (D153).
 
 **D22** — Source: Human (Q22).
 - Question (Q22): « Quand la livraison est offerte, qui paie le livreur ? »
@@ -170,6 +187,7 @@
 - Answer: « B. + Par contre si au moins un article n'est pas retourné, on ne le rembourse pas les frais de livraison »
 - Chosen option (B): « Le prix de l'article et les frais de livraison. L'acheteuse récupère aussi les frais de livraison de la commande. Pour une commande dont un seul article est retourné, il faudra une règle de partage. »
 - Interpretation: delivery fees are refunded only when every item of the order is returned and accepted. If at least one item is kept, only the price of the returned items is refunded; no fee split. Edge case to confirm: items returned one after the other within the window (OQ6).
+- Update after the final review (stale reference, interpretation above unchanged): OQ6 is resolved by D130: once every item has been refunded, even through separate requests, the delivery fees are refunded too.
 
 **D24** — Source: Human (Q24). [HUMAIN]
 - Question (Q24): « Quand les frais de livraison sont remboursés à l'acheteuse, qui en supporte le coût ? »
@@ -182,6 +200,7 @@
 - Answer: « A. Parts égales »
 - Chosen option (A): « Parts égales. Ici, 1 000 FCFA chacune. »
 - Interpretation: refunded delivery fees are split in equal shares between the order's sellers. Remainder of an uneven split: OQ4.
+- Update after the final review (stale reference, interpretation above unchanged): OQ4 is resolved by D129: each share is rounded up to the whole franc; Japandina keeps the excess.
 
 **D26** — Source: Human (Q26). [HUMAIN]
 - Question (Q26): « Le solde d'une vendeuse peut-il devenir négatif ? »
@@ -235,6 +254,7 @@
 - Answer (revised): « A. »
 - Chosen reading (A): « L'acheteuse ne peut même pas *demander* une annulation : une commande passée n'est annulée que pour une raison venant de Japandina (rupture, acheteuse injoignable…). D33 doit alors être corrigé dans ce sens. »
 - Interpretation: only the admin cancels an order, before delivery, and only for a reason on Japandina's side (stock-out, buyer unreachable…). The buyer can neither cancel nor request a cancellation.
+- Update after the critical review (interpretation above unchanged): D38, D41, D98 and D132 are explicit exceptions to this rule (D158a).
 
 **D34** — Source: Human (Q34). [HUMAIN]
 - Question (Q34): « Quand une commande déjà payée en ligne est annulée, qu'est-ce qui est remboursé ? »
@@ -259,6 +279,7 @@
 - Answer: « C. »
 - Chosen option (C): « Pas de remboursement en cas de refus. Si l'acheteuse refuse sans motif une commande payée en ligne, elle n'est pas remboursée. Un refus pour un motif de retour (D4), comme un article abîmé ou le mauvais article, suit les règles de retour. »
 - Interpretation: an order paid online and refused at delivery without a reason is not refunded; the items are left with the buyer and this counts as a normal delivery (D40). A refusal for a return reason (D4) follows the return rules. How the return window (D18, which starts at a recorded delivery) applies to an item refused at the door: OQ7.
+- Update after the final review (stale reference, interpretation above unchanged): OQ7 is resolved by D131 (online payment) and D132 (cash on delivery).
 
 **D38** — Source: Human (Q38).
 - Question (Q38): « Et quand la commande est payable à la livraison et que l'acheteuse la refuse sans motif, ou est absente ? »
@@ -270,6 +291,7 @@
 - Question (Q38, last): « Une absence de l'acheteuse à la livraison compte-t-elle comme un refus, et ce seuil d'un refus est-il décidé ou provisoire ? »
 - Answer: « Oui, décidé »
 - Interpretation: a cash-on-delivery order refused without a reason, or whose buyer is absent, is cancelled by the admin; the items go back to the sellers; the buyer owes nothing; the courier's trip is settled outside the application. From the first refusal or absence, the buyer can no longer pay cash on delivery. Decided threshold. Recognising the buyer depends on topic 3 (buyer account); whether the restriction can be lifted: OQ5.
+- Update after the final review (stale reference, interpretation above unchanged): the buyer is recognised by her phone number (D104); the restriction can be lifted by the admin, case by case (D108, resolving OQ5).
 
 **D39** — Source: Human (Q39). [HUMAIN] Topic 2 (V1 scope); recorded here so the numbering stays stable.
 - Question (Q39): « Quels moyens de paiement la V1 propose-t-elle ? »
@@ -312,6 +334,7 @@ D39 (V1 payment methods) is recorded above, in its numbering slot.
 - Chosen option (C): « Email. »
 - Context given with the question: « Une notification, ici, est un message que l'application envoie toute seule, par exemple « commande reçue » ou « commande livrée ». Un message que l'admin écrit à la main n'en est pas une. »
 - Interpretation: in V1 the application itself sends automatic notifications through WhatsApp, SMS and email. Recipients, events and which channel serves which recipient/event are asked next.
+- Update after the final review (stale reference, interpretation above unchanged): recipients, events and channels are decided in D44 and D90–D97.
 
 **D44** — Source: Human (Q44).
 - Question (Q44): « Qui reçoit des notifications de l'application en V1 ? »
@@ -320,12 +343,14 @@ D39 (V1 payment methods) is recorded above, in its numbering slot.
 - Chosen option (B): « Le vendeur ou la vendeuse dont un article est concerné. »
 - Chosen option (C): « L'admin (toi, ou le gérant). »
 - Interpretation: the buyer, the seller whose item is concerned, and the admin all receive notifications. Which events notify whom, and through which channel: OQ10, asked after the order statuses (topic 3).
+- Update after the final review (stale reference, interpretation above unchanged): OQ10 is resolved by D90–D97.
 
 **D45** — Source: Human (Q45).
 - Question (Q45): « En V1, les acheteuses peuvent-elles noter et commenter les produits, de façon visible par tous ? »
 - Answer: « A »
 - Chosen option (A): « Oui : une note de 1 à 5 et un commentaire facultatif, visibles par tous sur la fiche produit. »
 - Interpretation: in V1 a review is a rating from 1 to 5 with an optional comment, public on the product page. Who may leave a review ("verifiable") and moderation: topic 3.
+- Update after the final review (stale reference, interpretation above unchanged): who may review and moderation are decided in D109–D113.
 
 **D46** — Source: Human (Q46).
 - Question (Q46): « Quelles statistiques l'application montre-t-elle en V1 ? »
@@ -335,6 +360,7 @@ D39 (V1 payment methods) is recorded above, in its numbering slot.
 - Chosen option (C): « La provenance des commandes : TikTok, WhatsApp, accès direct au site ou autre. »
 - Options not chosen: (D) « Les visites des fiches produit. », (E) « Aucune statistique en V1. »
 - Interpretation: V1 statistics are sales (items sold and amount, by product, seller and period), clicks on the product page WhatsApp button, and order source (TikTok, WhatsApp, direct, other). Product page visits are not counted (H10). When an item counts as "sold" for statistics is not yet defined.
+- Update after the final review (stale reference, interpretation above unchanged): defined by D83: at the same moment as for the amount due (D3).
 
 **D47** — Source: Human (Q47).
 - Question (Q47): « Qui voit les statistiques ? »
@@ -359,6 +385,7 @@ D39 (V1 payment methods) is recorded above, in its numbering slot.
 - Answer: « B »
 - Chosen option (B): « Chaque produit est dans une seule catégorie. Les catégories peuvent avoir des sous-catégories (ex. Mode › Chaussures). »
 - Interpretation: each product belongs to exactly one category; categories can have subcategories. Maximum depth, and whether a product may sit in a parent category that has subcategories, are not yet decided.
+- Update after the final review (stale reference, interpretation above unchanged): decided by D52.
 
 **D51** — Source: Human (Q51).
 - Question (Q51): « Qui crée, renomme et supprime les catégories ? »
@@ -371,12 +398,14 @@ D39 (V1 payment methods) is recorded above, in its numbering slot.
 - Answer: « A »
 - Chosen option (A): « Deux niveaux au plus (catégorie › sous-catégorie). Un produit est toujours rangé au niveau le plus bas : dans une sous-catégorie s'il en existe, sinon dans la catégorie. »
 - Interpretation: at most two levels (category › subcategory). A product always sits at the lowest level: in a subcategory when its category has any, otherwise in the category itself. What happens to products when the admin adds a subcategory to a category that already holds products, or deletes a category that holds products, is an edge case to ask later (OQ11).
+- Update after the final review (stale reference, interpretation above unchanged): OQ11 is resolved by D134 and D135.
 
 **D53** — Source: Human (Q53).
 - Question (Q53): « En V1, un produit peut-il exister en plusieurs variantes (par exemple plusieurs tailles ou plusieurs couleurs) ? »
 - Answer: « C. »
 - Chosen option (C): « Oui, selon des caractéristiques que le vendeur ou la vendeuse nomme librement. »
 - Interpretation: a product can have variants, defined by attributes the seller names freely (not a fixed list). Price and stock per variant, number of attributes per product, and buyer personalisation are asked next.
+- Update after the final review (stale reference, interpretation above unchanged): decided by D54, D55 and D56.
 
 **D54** — Source: Human (Q54).
 - Question (Q54): « Chaque variante d'un produit a-t-elle son propre prix et son propre stock ? »
@@ -401,6 +430,7 @@ D39 (V1 payment methods) is recorded above, in its numbering slot.
 - Answer: « A »
 - Chosen option (A): « Oui. Chacun a un compte personnel pour gérer ses produits, voir ses commandes et voir ses ventes (D47). »
 - Interpretation: every seller has a personal account to manage her products, see her orders and see her sales statistics. What she may do alone vs. under admin validation: topic 3.
+- Update after the final review (stale reference, interpretation above unchanged): decided by D66–D72.
 
 **D58** — Source: Human (Q58).
 - Question (Q58): « Que voit un vendeur ou une vendeuse d'une commande qui contient ses articles ? »
@@ -408,6 +438,7 @@ D39 (V1 payment methods) is recorded above, in its numbering slot.
 - Chosen option (C): « Comme A, plus le nom, le téléphone et l'adresse de l'acheteuse. »
 - Option A, referenced by C: « Seulement ses propres articles (produit, variante, quantité) et l'état de la commande, sans aucune information sur l'acheteuse. »
 - Interpretation: a seller sees, for each order containing her items, only her own items (product, variant, quantity), the order's state, and the buyer's name, phone number and address. She does not see other sellers' items. This gives sellers access to buyers' personal data: to keep in view for the personal-data topic (topic 3).
+- Update after the final review (stale reference, interpretation above unchanged): duration of access decided by D118, limited by customer deactivation (D123).
 
 **D59** — Source: Human (Q59). Resolves OQ3.
 - Question (Q59): « Qui voit le dû et le solde d'un vendeur ou d'une vendeuse (D2) ? »
@@ -421,6 +452,7 @@ D39 (V1 payment methods) is recorded above, in its numbering slot.
 - Answer: « A »
 - Chosen option (A): « Automatiquement : les liens partagés sur TikTok ou WhatsApp portent une marque de provenance, et une commande passée sans lien marqué compte comme « accès direct ». »
 - Interpretation: order source is detected automatically from a source marker carried by the links shared on TikTok or WhatsApp; an order placed without a marked link counts as "direct". The buyer is not asked. Source of an order taken through WhatsApp (topic 3) to confirm then.
+- Update after the final review (stale reference, interpretation above unchanged): confirmed by D89: a WhatsApp order always has the source "WhatsApp".
 
 ### Topic 3a — Stock, validation, order statuses, WhatsApp orders, notifications
 
@@ -467,6 +499,7 @@ Documents read before this part: `docs/handoff/2026-12-05-0001-foundation-grilli
 - Chosen option (B): « Oui, tout de suite. L'admin peut le retirer ensuite. »
 - Options not chosen: (A) « Non. Le produit reste invisible tant que l'admin ne l'a pas validé. L'admin peut aussi le refuser. », (C) « Oui, tout de suite, sans aucun contrôle de l'admin. »
 - Interpretation: a product created by a seller is visible immediately; the admin can withdraw it afterwards. This departs from the build plan (« Un produit ne peut être publié sans validation admin »); the human's answer prevails. Meaning of "withdraw" and effect on orders in progress: OQ17.
+- Update after the final review (stale reference, interpretation above unchanged): OQ17 is resolved by D136: withdrawing hides the product; the admin cancels the orders in progress that contain it.
 
 **D67** — Source: Human (Q67). [HUMAIN]
 - Question (Q67): « Quand un vendeur ou une vendeuse change le prix d'un produit déjà visible, quand le nouveau prix s'applique-t-il ? »
@@ -485,6 +518,7 @@ Documents read before this part: `docs/handoff/2026-12-05-0001-foundation-grilli
 - Answer: « E »
 - Chosen option (E): « Selon le sens : une hausse s'applique tout de suite, une baisse attend la validation. »
 - Interpretation: a seller's stock increase applies immediately; a decrease waits for admin validation. Does not cover automatic stock returns (D64, D65). Consequence noted with the human: until a decrease is validated, the old stock stays on sale, so an item the seller no longer has can be ordered; that ends in a stock-out cancellation (D33) and, if paid online, a refund of the items' price only (D35).
+- Update after the critical review (interpretation above unchanged): the immediate stock increase is confirmed; orders beyond the real stock end in stock-out cancellations, an accepted risk (D157).
 
 **D70** — Source: Human (Q70).
 - Question (Q70): « Quand un vendeur ou une vendeuse modifie autre chose que le prix ou le stock d'un produit visible, quand la modification s'applique-t-elle ? Il peut s'agir du nom, de la description, des photos, de la catégorie, ou de l'ajout ou du retrait d'une variante. »
@@ -504,6 +538,7 @@ Documents read before this part: `docs/handoff/2026-12-05-0001-foundation-grilli
 - Answer: « A »
 - Chosen option (A): « On l'accepte tel quel. Retirer une variante s'applique tout de suite, même si cela fait baisser le stock sans validation. »
 - Interpretation: removing a variant applies immediately even though it lowers stock without validation. Effect on orders in progress containing that variant: OQ17.
+- Update after the final review (stale reference, interpretation above unchanged): OQ17 is resolved by D137: the variant is hidden; the admin cancels the orders in progress that contain it.
 
 #### Order statuses and transitions
 
@@ -518,6 +553,7 @@ Documents read before this part: `docs/handoff/2026-12-05-0001-foundation-grilli
 - Answer: « B »
 - Chosen option (B): « Non. L'admin coordonne avec les vendeurs et vendeuses hors de l'application, puis enregistre lui-même que les articles sont prêts. »
 - Interpretation: sellers take no action in the application for preparation; the admin coordinates outside it and records that the items are ready.
+- Update after the critical review (interpretation above unchanged): a partly ready multi-seller order is waited for or cancelled whole (D158c).
 
 **D75** — Source: Human (Q75).
 - Question (Q75): « L'admin enregistre-t-il le moment où le livreur a récupéré les articles, c'est-à-dire le départ en livraison ? »
@@ -568,6 +604,7 @@ Documents read before this part: `docs/handoff/2026-12-05-0001-foundation-grilli
 - Answer: « A »
 - Chosen option (A): « L'admin enregistre l'heure réelle de la remise. Si elle tombe dans le délai, l'annulation automatique est défaite et le retour reprend son cours (remboursement, D29). »
 - Interpretation: the admin records the actual hand-back time; if it falls within the window, the automatic cancellation is undone and the return proceeds to refund.
+- Update after the critical review (interpretation above unchanged): if the item had already entered the amount due, it is corrected as in D80, the balance possibly negative (D158b).
 
 **D83** — Source: Human (Q83).
 - Question (Q83): « Pour les statistiques de ventes (D46), à quel moment un article compte-t-il comme « vendu » ? »
@@ -606,6 +643,7 @@ Documents read before this part: `docs/handoff/2026-12-05-0001-foundation-grilli
 - Answer: « A »
 - Chosen option (A): « L'admin ne peut pas saisir sa commande, et il la renvoie vers le site pour payer en ligne. »
 - Interpretation: a restricted buyer cannot have a WhatsApp order entered for her; the admin directs her to the site to pay online. Recognising the buyer depends on the buyer-account topic.
+- Update after the final review (stale reference, interpretation above unchanged): the buyer is recognised by her phone number (D104).
 
 **D89** — Source: Human (Q89). Confirms D60 for WhatsApp orders.
 - Question (Q89): « Quelle provenance (D46, D60) porte une commande saisie par l'admin après un échange WhatsApp ? »
@@ -685,6 +723,7 @@ Documents read before this part: `docs/handoff/2026-12-05-0001-foundation-grilli
 - Answer: « C. »
 - Chosen option (C): « Il sert de troisième secours, après WhatsApp puis SMS. »
 - Interpretation: for every recipient, a notification is sent by WhatsApp; if it fails, by SMS; if that fails too, by email. Requires an email address (buyer: OQ18).
+- Update after the final review (stale reference, interpretation above unchanged): OQ18 is resolved by D107: the buyer's email is optional; without it, her notifications stop at SMS.
 
 ### Deduced — order statuses (names provisional)
 
@@ -708,6 +747,8 @@ Documents read before this part: `docs/handoff/2026-12-05-0001-foundation-grilli
 
 Numbering note: D100, D101, D103, D117, D120 and D121 are not used (Q100 and Q101 complete D99, Q103 clarifies D102, Q117 is deferred as R3, Q120 was withdrawn unanswered, Q121 completes D119). Kept so the `Dn` ↔ `Qn` match stays readable; never reused.
 
+Topic 3c (last session): D139–D142 sit with the sample data below D128; D143–D150 are under "Actors" and "Glossary terms", after the edge cases. D138, D147 and D151 are not used (Q138 sets the reopening criterion of R3, Q147 clarifies D146, Q151 approves the glossary). Documents read before topic 3c: `docs/handoff/2026-12-05-0001-foundation-grilling-topic-3a.md` and this report (whole); `GLOSSARY.md`, `docs/adr/` and accepted specs did not exist yet.
+
 #### Unconfirmed cash-on-delivery order
 
 **D98** — Source: Human (Q98).
@@ -715,6 +756,7 @@ Numbering note: D100, D101, D103, D117, D120 and D121 are not used (Q100 and Q10
 - Answer: « A »
 - Chosen option (A): « Elle est annulée automatiquement après un délai, à fixer. Le stock revient (D64) et l'acheteuse est notifiée (D90). Cela ferait une exception à D33, selon laquelle seul l'admin annule. »
 - Interpretation: a cash-on-delivery order still "to confirm" after the delay of D99 is cancelled automatically by the application; its stock comes back (before pickup, D64) and the buyer is notified (D90, option F). Explicit exception to D33 (only the admin cancels).
+- Update after the critical review (interpretation above unchanged): it triggers the "order cancelled" notifications to the customer and the sellers (D160).
 
 **D99** — Source: Human (Q99, revised during Q100; completed by Q101).
 - Question (Q99): « Au bout de combien de temps une commande restée « À confirmer » est-elle annulée automatiquement, et cette durée est-elle décidée ou provisoire ? »
@@ -881,12 +923,112 @@ Numbering note: D100, D101, D103, D117, D120 and D121 are not used (Q100 and Q10
 - Answer: « Option A »
 - Chosen option (A): « Le retrait est refusé tant qu'un vrai produit est rangé dans une catégorie d'exemple. L'admin doit d'abord le déplacer. Les clics sur les produits d'exemple sont retirés avec eux. »
 - Interpretation: removal is refused while a real product sits in a sample category; the admin moves it first. WhatsApp clicks counted on sample products are removed with them.
+- Update after the critical review (interpretation above unchanged): no real data can depend on a sample seller, who has no usable account and only sample products (D155).
 
 **D128** — Source: Human (Q128).
 - Question (Q128): « Le retrait des données d'exemple est-il une vraie suppression, ou une désactivation comme pour les acheteuses (D123) ? »
 - Answer: « A. Vraie suppression »
 - Chosen option (A): « Une vraie suppression : les données d'exemple disparaissent de la base. C'est irréversible, et l'opération suivra la procédure G-Irr d'`AGENTS.md`. »
 - Interpretation: sample data are physically deleted from the database; irreversible, prepared and run under G-Irr. They remain in backups taken before the removal.
+- Update after the final review (stale reference, interpretation above unchanged): the removal is an admin action in the application (D139), with an inventory then a confirmation button (D140, D142); G-Irr governs the building of that action, not each run in production (D141).
+
+**D139** — Source: Human (Q139). Completes D126.
+- Question (Q139): « Comment se fait concrètement le retrait des données d'exemple ? »
+- Answer: « A »
+- Chosen option (A): « Par une action dans l'application. L'admin la déclenche lui-même depuis le back-office. »
+- Options not chosen: (B) « Par une opération technique lancée par l'agent quand tu la demandes. Elle n'existe pas dans l'application. »
+- Interpretation: removing the sample data is an action of the application, triggered by the admin from the back-office. What it shows or requires before deleting: D140.
+
+**D140** — Source: Human (Q140). Completes D139.
+- Question (Q140): « Que doit montrer ou exiger l'application avant de supprimer les données d'exemple ? Tu peux choisir plusieurs options. »
+- Context given with the question: « Le refus de D127 s'applique déjà dans tous les cas : le retrait est impossible tant qu'un vrai produit est rangé dans une catégorie d'exemple. »
+- Answer: « A »
+- Chosen option (A): « Afficher l'inventaire de ce qui sera supprimé : le nombre de produits, de vendeurs et vendeuses, de catégories et de clics WhatsApp d'exemple. »
+- Options not chosen: (B) « Dire clairement que l'opération est définitive et ne peut pas être annulée depuis l'application. », (C) « Exiger une confirmation renforcée, par exemple taper un mot précis, et pas un simple clic. », (D) « Exiger qu'une sauvegarde complète de la base ait été faite juste avant, par l'application ou par une procédure technique. », (E) « Rien de plus que le refus de D127 et une confirmation simple. »
+- Interpretation: before deleting, the application shows the inventory of what will be deleted (counts of sample products, sellers, categories and WhatsApp clicks). No irreversibility warning, reinforced confirmation or backup prerequisite is required by the application. Whether the removal still needs some confirmation step after the inventory is not stated (option E, which named a simple confirmation, was not chosen). Relation to D128's reference to G-Irr: D141.
+- Update after the final review (stale reference, interpretation above unchanged): the confirmation step is settled by D142 (single-click button below the inventory).
+
+**D141** — Source: Human (Q141). Clarifies D128 after D139.
+- Question (Q141): « Que devient le renvoi à G-Irr de D128, maintenant que l'admin déclenche lui-même le retrait dans l'application (D139) ? »
+- Answer: « A »
+- Chosen option (A): « G-Irr s'applique à la **construction** de cette action. Avant de la livrer, l'agent la répète sur une copie jetable : inventaire, empreinte avant et après, restauration testée. Ensuite, l'admin l'utilise en production sans passer par l'agent. »
+- Options not chosen: (B) « G-Irr s'applique aussi au **moment du retrait en production**. L'admin ne déclenche l'action qu'après une sauvegarde complète faite par l'agent et ta validation. L'action de l'application dépend alors d'une étape faite hors de l'application. », (C) « Le renvoi à G-Irr est retiré. Seules D127 et D140 s'appliquent. »
+- Interpretation: G-Irr governs building the removal action: before delivery, the agent rehearses it on a throwaway copy (inventory, fingerprint before and after, tested restore) and waits for the human's validation. In production, the admin runs it without the agent and without a backup prerequisite.
+
+**D142** — Source: Human (Q142). Completes D140.
+- Question (Q142): « Après l'affichage de l'inventaire (D140), comment l'admin lance-t-il la suppression ? »
+- Answer: « A »
+- Chosen option (A): « Avec un bouton de confirmation affiché sous l'inventaire. Un clic suffit. »
+- Options not chosen: (B) « L'inventaire et la suppression se font en un seul geste : la suppression est lancée et l'inventaire s'affiche en même temps, comme compte rendu. »
+- Interpretation: the inventory is shown first; the removal starts only when the admin clicks a confirmation button below it (single click). This settles the open point noted in D140's interpretation.
+- Update after the critical review (interpretation above unchanged): D140, D141 and D142 are confirmed unchanged (D156).
+
+#### Actors
+
+**D143** — Source: Human (Q143).
+- Question (Q143): « « Admin » et « gérant » sont-ils un seul rôle ou deux ? »
+- Context given with the question: « Les deux mots apparaissent dans tes réponses et dans mes questions : « l'admin ou le gérant (moi) » (D1), « Toi (ou le gérant) » (D5), « L'admin (toi, ou le gérant) » (D44). »
+- Answer: « B »
+- Chosen option (B): « C'est le même rôle, mais plusieurs personnes peuvent l'avoir, par exemple toi et un gérant. Chacune a son propre compte et exactement les mêmes droits. »
+- Options not chosen: (A) « C'est le même rôle et la même personne. « Gérant » est un autre mot pour « admin », c'est-à-dire toi. L'application n'a qu'un compte admin. », (C) « Ce sont deux rôles distincts : le gérant a moins de droits que l'admin. Il faudra alors préciser lesquels. »
+- Interpretation: there is a single admin role; several people may hold it, each with a personal account and identical rights. Every "the admin" in this report means any person holding the admin role.
+
+**D144** — Source: Human (Q144). Completes D143.
+- Question (Q144): « Puisque plusieurs personnes peuvent être admin (D143), l'application garde-t-elle la trace de quel admin a fait chaque action ? »
+- Context given with the question: « Il s'agit par exemple d'enregistrer un reversement, une livraison ou l'arrivée des espèces, d'accepter un retour, de valider un prix, d'annuler une commande ou de retirer les données d'exemple. »
+- Answer: « A »
+- Chosen option (A): « Oui, pour toutes les actions d'un admin. Chacune est enregistrée avec la personne qui l'a faite et l'heure. »
+- Options not chosen: (B) « Oui, mais seulement pour certaines actions. Il faudra alors préciser lesquelles. », (C) « Non. L'application enregistre seulement qu'« un admin » a agi. »
+- Interpretation: every action taken by an admin is recorded with the admin who took it and the time. How long this trail is kept and who can read it: OQ22.
+
+**D145** — Source: Human (Q145).
+- Question (Q145): « Une même personne peut-elle être à la fois admin et vendeur ou vendeuse, et si oui, valider ses propres changements ? »
+- Context given with the question: « Les faits : le fondateur est un vendeur comme les autres (D11). Ses baisses de stock et ses changements de prix attendent la validation d'un admin (D67, D69). S'il est aussi admin, il pourrait valider lui-même ses propres changements. »
+- Answer: « C »
+- Chosen option (C): « Non. Une personne est soit admin, soit vendeur ou vendeuse. »
+- Options not chosen: (A) « Oui. Une même personne peut avoir les deux rôles et valider ses propres changements. », (B) « Oui, une même personne peut avoir les deux rôles. Mais ses changements de vendeur doivent être validés par un **autre** admin. S'il n'y a qu'un seul admin, ils restent alors en attente. »
+- Interpretation: the admin and seller roles are mutually exclusive for a person. How this applies to the founder (D11): D146.
+- Update after the final review (stale reference, interpretation above unchanged): D146 makes the exclusion apply per account in the application: the founder holds a seller account and a separate admin account.
+
+**D146** — Source: Human (Q146, clarified by Q147).
+- Question (Q146): « Comment D145 s'applique-t-elle au fondateur ? »
+- Context given with the question: « Les faits : D11 fait du fondateur un vendeur comme les autres, avec ses produits, son dû et son solde. D145 interdit qu'une même personne soit à la fois admin et vendeur ou vendeuse. Ta réponse à Q1 désigne l'admin ou le gérant par « moi ». Je ne sais pas si le fondateur, c'est toi. »
+- Options offered: (A) « Le fondateur n'est que vendeur. Il n'a pas de compte admin. », (B) « Le fondateur est admin. Ses produits sont rattachés à un compte vendeur tenu par une autre personne, qui le gère pour lui. », (C) « On revient sur D145 pour le fondateur. Il est à la fois admin et vendeur, et il faut alors trancher la validation de ses propres changements (A ou B de Q145). »
+- Answer: « Bon ça la pensée réelle mais dans le système il aura un compte vendeurs comme les autres vendeuses »
+- Clarification question (Q147): « Dans l'application, le fondateur a un compte vendeur comme les autres. A-t-il aussi un compte admin, séparé ? »
+- Answer: « B »
+- Chosen option (B of Q147): « Oui. Il a deux comptes séparés, un vendeur et un admin. L'application les traite comme deux personnes différentes. Avec son compte admin, il peut donc valider les changements faits avec son compte vendeur. »
+- Option not chosen (A of Q147): « Non. Dans l'application, le fondateur n'a qu'un compte vendeur. Ses changements de prix et ses baisses de stock sont validés par une autre personne qui a le rôle admin. »
+- Interpretation: in the application, the founder holds two separate accounts, a seller account like the other sellers' and an admin account; the application treats them as two different people. D145 therefore applies per account in the system: no single account holds both roles. Accepted consequence: through his admin account, the founder can validate the price changes and stock decreases made with his seller account (D67, D69); the trail of D144 shows the admin account that validated.
+- Update after the critical review (interpretation above unchanged): confirmed; the application keeps no link between the two accounts (D152).
+
+**D148** — Source: Human (Q148). (No D147: Q147 clarifies D146.)
+- Question (Q148): « « Acheteuse » et « client » désignent-ils la même personne, et quel terme français retient-on ? »
+- Context given with the question: « Tes réponses et mes questions emploient surtout « acheteuse ». Le build plan parle aussi de « client ». Le nom anglais dans le code serait `Buyer`. »
+- Answer: « B »
+- Chosen option (B): « C'est la même personne. Le terme retenu est « client » (ou « cliente »). »
+- Options not chosen: (A) « C'est la même personne. Le terme retenu est « acheteuse » (ou « acheteur »). », (C) « Ce sont deux notions différentes. Il faudra alors préciser la différence. »
+- Interpretation: "acheteuse" and "client" name the same actor; the business term is « client » / « cliente ». Earlier quotes keep « acheteuse » as written. The English code name is settled with the glossary.
+
+**D149** — Source: Human (Q149).
+- Question (Q149): « Comment distingue-t-on « commande » et « livraison » ? »
+- Context given with the question: « Les faits : une commande donne une seule livraison, faite par un livreur qui passe chez chaque vendeur ou vendeuse (D13). Une absence ou un refus mène à l'annulation, pas à une deuxième tentative (D38, D41). »
+- Answer: « A »
+- Chosen option (A): « Ce sont deux notions distinctes, liées une pour une. La commande, c'est ce que le client ou la cliente achète. La livraison, c'est le trajet du livreur qui la remet. Une commande a au plus une livraison. »
+- Options not chosen: (B) « C'est la même chose : « livraison » est un autre mot pour « commande ». », (C) « Ce sont deux notions distinctes, et une commande peut avoir plusieurs livraisons. On revient alors sur D13. »
+- Interpretation: an order (what the customer buys) and a delivery (the courier's trip that hands it over) are distinct notions; an order has at most one delivery (none when cancelled before pickup).
+
+#### Glossary terms
+
+The glossary list itself (28 terms) was shown at Q151 (« Me donnes-tu ton « oui » pour écrire ces 28 termes dans `GLOSSARY.md` ? »); answer: « oui ». It is written in `GLOSSARY.md` and is not a decision (no D151).
+
+**D150** — Source: Human (Q150).
+- Question (Q150): « Quel terme français désigne `Seller` dans le métier et dans le glossaire ? »
+- Context given with the question: « Le handoff note que tu emploies « vendeur ou vendeuse ». Tes réponses disent aussi parfois « vendeuse » seul (D1) ou « vendeur » seul (D11). Par cohérence avec D148 (« client » / « cliente »), voici les options : »
+- Answer: « A »
+- Chosen option (A): « « vendeur » / « vendeuse », les deux formes. »
+- Options not chosen: (B) « « vendeuse » seulement. », (C) « « vendeur » seulement. »
+- Interpretation: the business term for `Seller` is « vendeur » / « vendeuse », both forms.
 
 #### Edge cases
 
@@ -937,6 +1079,7 @@ Numbering note: D100, D101, D103, D117, D120 and D121 are not used (Q100 and Q10
 - Answer: « Option B »
 - Chosen option (B): « Retirer, c'est masquer, et l'admin annule les commandes en cours qui le contiennent (D33). »
 - Interpretation: withdrawing a product hides it (it stays in the database); the admin cancels the orders in progress (before delivery) containing it. Consequences noted with the human: the whole order is cancelled, other sellers' items included (D36); if paid online, only the items' price is refunded (D35).
+- Update after the critical review (interpretation above unchanged): delivered orders and returns in progress are not affected (D159).
 
 **D137** — Source: Human (Q137). [HUMAIN] Resolves OQ17 (second part).
 - Question (Q137): « Un vendeur ou une vendeuse retire une variante (D70, D72), et des commandes en cours la contiennent. Que se passe-t-il ? »
@@ -944,6 +1087,74 @@ Numbering note: D100, D101, D103, D117, D120 and D121 are not used (Q100 and Q10
 - Answer: « A »
 - Chosen option (A): « Comme pour un produit retiré (D136) : la variante est masquée, et l'admin annule les commandes en cours qui la contiennent. »
 - Interpretation: a removed variant is hidden; the admin cancels the orders in progress containing it. Accepted workaround: a seller can cause an order's cancellation by removing a variant.
+- Update after the critical review (interpretation above unchanged): delivered orders and returns in progress are not affected (D159).
+
+### Critical review follow-ups (D152–D158)
+
+Documents read before this part: `docs/handoff/2026-12-05-0001-foundation-grilling-closed.md`, this report (whole) and `GLOSSARY.md`. No `docs/adr/` and no accepted spec exist. The points come from a critical review of this report, triaged by the human; only the triaged points were asked. The reviewer's point on R3 (no reopening criterion) was not asked: Q138 already sets it.
+
+**D152** — Source: Human (Q152). Confirms D146.
+- Question (Q152): « Ce cas est-il une exception voulue ? »
+- Context given with the question: « Le fondateur a deux comptes séparés, un compte vendeur et un compte admin (D146). L'application les traite comme deux personnes différentes. L'option que tu as choisie à Q147 dit : « Avec son compte admin, il peut donc valider les changements faits avec son compte vendeur. » Ces changements sont ses changements de prix (D67) et ses baisses de stock (D69). La trace de D144 montre quel compte admin a validé. »
+- Options offered: (A) « Oui, c'est voulu. Le compte admin du fondateur peut valider les changements de prix et les baisses de stock de son propre compte vendeur. D146 reste tel quel. », (B) « Non. Les changements du compte vendeur du fondateur doivent être validés par un admin autre que lui. S'il est le seul admin, ils restent en attente. Pour cela, l'application doit savoir quel compte admin appartient à la même personne que ce compte vendeur, alors que D146 les traite comme deux personnes différentes. », (C) « Autre : précise ta réponse. »
+- Answer: « De toute façon on ne peut pas savoir si le compt vendeur est aussi l'admin. Comme j'ai dit ce sont deux entités différentes. LE système ne fait pas de liaison entre eux. »
+- Interpretation: D146 stands unchanged. The application keeps no link between a seller account and an admin account, so it can neither detect nor prevent the founder's admin account validating changes made by his seller account. Accepted consequence; no extra rule.
+
+**D153** — Source: Human (Q153). [HUMAIN] Completes D3, D17, D21.
+- Question (Q153): « Qui supporte cette perte ? »
+- Context given with the question: « Prenons une commande en paiement à la livraison. Elle est livrée, et l'admin a enregistré la livraison. La cliente a remis les espèces au livreur, mais le livreur ne les reverse jamais à Japandina. […] Telles quelles, ces règles font que l'article n'entre jamais dans le dû du vendeur ou de la vendeuse : la perte retombe sur lui ou sur elle. »
+- Answer: « A. »
+- Chosen option (A): « Le vendeur ou la vendeuse. L'article n'entre jamais dans son dû. Les règles restent telles quelles, et Japandina récupère l'argent auprès du livreur hors de l'application, si elle le peut. »
+- Option not chosen: (B) « Japandina. L'admin peut enregistrer que le paiement de cette commande est perdu. L'article entre alors dans le dû comme s'il était payé (D3), et Japandina supporte la perte. »
+- Interpretation: when a courier never hands over the cash of a delivered cash-on-delivery order, the payment is never recorded (D21), so the item never enters the seller's amount due (D3): the seller bears the loss. Japandina recovers the money from the courier outside the application if it can (D17). No "payment lost" record in the application.
+
+**D154** — Source: Human (Q154). Completes D7, D9, D29.
+- Question (Q154): « Que devient le retour ? »
+- Context given with the question: « Un retour est accepté (D5), puis l'article est rendu au vendeur ou à la vendeuse, et l'admin l'enregistre (D30). Ce rendu déclenche le remboursement par le prestataire d'origine, Wave ou Orange Money (D7, D29). Mais ce remboursement échoue, ou le prestataire le refuse. »
+- Answer: « A »
+- Chosen option (A): « Il reste « à rembourser ». L'admin convient d'un autre moyen avec la cliente, la rembourse hors de l'application, puis enregistre le remboursement (montant, date, moyen), comme en D9. »
+- Options not chosen: (B) « Il reste « à rembourser ». L'admin relance le remboursement par le même prestataire jusqu'à ce qu'il aboutisse, sans autre moyen possible. », (C) « Comme A ou B au choix de l'admin. Il peut relancer le remboursement par le prestataire, ou rembourser hors de l'application et l'enregistrer. »
+- Interpretation: when a Wave or Orange Money refund fails or is refused by the provider, the return stays "to be refunded"; the admin agrees another means with the customer, refunds her outside the application and records the refund (amount, date, means), as in D9. No retry through the provider is required by the business rule.
+
+**D155** — Source: Human (Q155). Completes D125, D127.
+- Question (Q155): « Que se passe-t-il si une vraie donnée dépend d'un vendeur ou d'une vendeuse d'exemple ? »
+- Answer: « B »
+- Chosen option (B): « Le cas ne peut pas se produire. Un vendeur ou une vendeuse d'exemple n'a pas de compte utilisable pour se connecter, et seuls des produits d'exemple peuvent lui être rattachés. »
+- Options not chosen: (A) « Comme D127 : le retrait est refusé tant qu'une vraie donnée dépend d'un vendeur ou d'une vendeuse d'exemple. L'admin doit d'abord la rattacher ailleurs ou la retirer. », (C) « Les vraies données qui en dépendent sont supprimées avec lui ou avec elle. »
+- Interpretation: a sample seller has no account usable to log in, and only sample products can be attached to a sample seller. No real data can depend on a sample seller; D127 (sample categories) remains the only refusal case of the removal.
+
+**D156** — Source: Human (Q156). Confirms D140, D141, D142.
+- Question (Q156): « Maintiens-tu ces décisions ? »
+- Context given with the question: the facts of D128, D139, D140, D141 and D142, and « Tu n'avais pas retenu trois options de Q140 : l'avertissement que l'opération est définitive (B), la confirmation renforcée (C) et la sauvegarde préalable (D). Le relecteur pose de nouveau la question. »
+- Answer: « A »
+- Chosen option (A): « Oui, tout reste tel quel : l'inventaire, puis un clic suffit. »
+- Options not chosen: (B) « On ajoute une confirmation renforcée : taper un mot précis, et pas un simple clic. », (C) « On ajoute une sauvegarde préalable obligatoire : la suppression n'est possible qu'après une sauvegarde complète de la base faite juste avant. », (D) « On ajoute B et C. »
+- Interpretation: D140, D141 and D142 stand: in production, the sample data removal shows the inventory, then a single click deletes; no reinforced confirmation, no backup prerequisite, no irreversibility warning.
+
+**D157** — Source: Human (Q157). Confirms D69.
+- Question (Q157): « Acceptes-tu ce cas tel quel ? »
+- Context given with the question: « Une hausse de stock faite par un vendeur ou une vendeuse s'applique tout de suite, sans validation (D69). Il ou elle peut donc annoncer plus de stock que ce qu'il ou elle a vraiment. Les articles en trop restent commandables. Ces commandes finissent annulées pour rupture (D33) : la commande entière est annulée, articles des autres vendeurs ou vendeuses compris (D36). Si la commande a été payée en ligne, seul le prix des articles est remboursé, jamais les frais de livraison (D35). »
+- Answer: « A »
+- Chosen option (A): « Oui, tel quel. L'admin traite chaque commande concernée par une annulation pour rupture. »
+- Option not chosen: (B) « Non. Une hausse de stock attend elle aussi la validation de l'admin, comme une baisse. »
+- Interpretation: a seller's stock increase still applies immediately (D69 unchanged). Orders beyond the real stock are cancelled by the admin as stock-outs, with D35 and D36. Accepted risk.
+
+**D158** — Source: Human (Q158). Confirms three deductions, recorded below as D158a–D158c.
+- Question (Q158): « Confirmes-tu ces trois déductions ? »
+- Deductions submitted (French, as displayed):
+  - a. « D38, D41, D98 et D132 sont des exceptions explicites à D33. D33 dit que seul l'admin annule, avant la livraison, et pour une raison venant de Japandina. Or ces quatre décisions prévoient des annulations qui sortent de ce cadre : une annulation à la livraison (refus, absence, refus pour un motif de retour) ou une annulation automatique. »
+  - b. « Une restitution enregistrée en retard (D82), alors que l'article est déjà entré dans le dû, se corrige comme en D80. Le dû est corrigé, et le solde peut devenir négatif (D26). »
+  - c. « Une commande à plusieurs vendeurs ou vendeuses peut être prête en partie seulement. Comme l'admin enregistre lui-même que les articles sont prêts (D74), et que l'annulation porte toujours sur toute la commande (D36), il attend ou il annule toute la commande (D13, D36, D74). »
+- Answer: « A »
+- Chosen option (A): « Oui, les trois. »
+- **D158a** — Deduced (D33, D38, D41, D98, D132), confirmed by the human (Q158): D38, D41, D98 and D132 are explicit exceptions to D33. D38, D41 and D132 are cancellations at delivery (refusal, absence, refusal for a return reason); D98 is an automatic cancellation by the application.
+- **D158b** — Deduced (D80, D82, D26), confirmed by the human (Q158): when a timely hand-back is recorded late (D82) after the item has entered the amount due, it is corrected as in D80: the amount due is corrected and the balance may go negative (D26).
+- **D158c** — Deduced (D13, D36, D74), confirmed by the human (Q158): when an order with several sellers is only partly ready, the admin either waits until every item is ready or cancels the whole order; no partial readiness, pickup or cancellation.
+
+### Deduced — critical review follow-ups
+
+- **D159** — Deduced (D136, D137, D78, D19, D29): hiding a product (D136) or a variant (D137) affects neither delivered orders nor returns in progress. Only orders in progress before delivery are cancelled; a delivered order and its returns (request, decision, hand-back, refund) follow their own rules unchanged.
+- **D160** — Deduced (D98, D90 option F, D92 option B): the automatic cancellation of D98 triggers the "order cancelled" notifications to the customer (D90, option F) and to each seller with items in the order (D92, option B).
 
 ## Open questions
 
@@ -964,6 +1175,7 @@ Numbering note: D100, D101, D103, D117, D120 and D121 are not used (Q100 and Q10
 - **OQ19** — technical, non-blocking, for `/architect`: what counts as "the WhatsApp message fails" (D94–D97) and triggers the SMS fallback, then the email fallback: a send error, a message not delivered after a delay, or another signal.
 - **OQ20** — technical, non-blocking for the grilling, for `/architect`: how a buyer without account proves that an order is hers to follow it and request a return (D105): personal link, code sent to her phone, or another means.
 - **OQ21** — technical, non-blocking for the grilling, for `/architect`: verifying that the person creating or using a buyer account owns its phone number, since the account gives access to every purchase linked to that number and to reviews (D104, D106, D110).
+- **OQ22** — business, non-blocking: how long the trail of admin actions (D144) is kept, and who can read it (every admin, or only some).
 
 ### External open questions — non-blocking for the grilling, for `/architect` and `/scope`
 
@@ -1001,36 +1213,13 @@ Each one conditions the delivery of the features that depend on it.
 - **R1** — Who pays the courier when delivery is free (D22). Criterion: decide when free delivery enters scope (announced for V2).
 - **R2** — Refund of a bank-transfer payment (OQ2, D8). Criterion: decide if bank transfer enters scope (D39, H1).
 - **R3** — How the terms of sale apply to an order the admin enters after a WhatsApp exchange (D85, D116). Asked as Q117 (« Une commande saisie par l'admin après un échange WhatsApp (D85) ne passe pas par la case à cocher de D116. Comment les CGV s'appliquent-elles alors ? »); answer: « On verra après ». Criterion: not given yet; to ask the human when deferred decisions are reviewed. Leaves D116 without a rule for WhatsApp orders.
+  - Criterion set by Q138 (replaces "not given yet"). Question (Q138): « À quel moment faudra-t-il trancher R3 ? » Answer: « C ». Chosen option (C): « Quand tu auras le texte des CGV, toi ou le conseil que tu choisiras (D116). » Options not chosen: (A) « Avant la construction de la saisie des commandes WhatsApp (D85). Cette fonction ne se construit pas tant que R3 n'est pas tranché. », (B) « Avant l'ouverture du site en production. La saisie WhatsApp peut être construite avant, mais pas mise en ligne sans réponse. », (D) « Après l'ouverture. Les commandes WhatsApp de la V1 fonctionnent sans acceptation des CGV enregistrée jusque-là. » Interpretation: R3 is reopened when the terms-of-sale text is available (from the human or the counsel he chooses). Neither the construction nor the launch of WhatsApp order entry is tied to R3.
 
-## Glossary proposals — awaiting the human's explicit "oui"
+## Glossary
 
-Not written to `GLOSSARY.md`. Code name (English) / business term (French).
-
-| Code (EN) | Business term (FR) | Proposed definition |
-|---|---|---|
-| Seller | to choose: « vendeuse », « vendeur » or a neutral form | A person a product belongs to, who is owed the price of her sold items. The founder is one (D11). |
-| Central collection | Caisse centrale | The principle that Japandina receives the full payment of every order (D1). |
-| Amount due | Dû | What Japandina owes a seller for her items that are delivered, paid and past the return window (D3, D19). |
-| Payout | Reversement | A transfer made outside the application by the admin to a seller, and recorded in the application (D2). |
-| Seller balance | Solde | A seller's amount due minus the payouts already recorded. |
-| Return | Retour | A buyer's request, made within the return window, for a defective, damaged, non-conforming or wrong item (D4). |
-| Return window | Délai de retour | The 24 hours following delivery (D18). |
-| Refund | Remboursement | Giving the buyer back the price of an item whose return is accepted (D6). |
-| Courier | Livreur | An external person, chosen by the admin, who picks up the items at the sellers and delivers the order once (D13, D15). |
-| Restitution window | Délai de restitution | The 24 hours following the admin's acceptance of a return, within which the buyer must bring the item back to its seller (D31). |
-| Cancellation | Annulation | The admin's ending of a whole order before its delivery, for a reason on Japandina's side (D33, D36). |
-| Delivery refusal | Refus de livraison | The buyer refusing the order at the door, or being absent, at delivery (D37, D38). |
-| Cash-on-delivery restriction | Restriction du paiement à la livraison | The state of a buyer who may no longer pay cash on delivery, after a first delivery refusal (D38). |
-| Variant | Variante | One value of a product's single attribute (e.g. size M), with its own stock and the product's price (D53–D55). |
-| Stock | Stock | The quantity of a variant available for sale; decreases on confirmed online payment or on a cash-on-delivery order (D61). |
-| Price validation | Validation du prix | The admin's approval required before a seller's price change applies (D67). |
-| Resellable | Revendable | The admin's verdict on a returned item; only a resellable item goes back into stock (D65). |
-| WhatsApp order | Commande WhatsApp | An order agreed on WhatsApp and entered by the admin, cash on delivery, created confirmed, source "WhatsApp" (D85–D89). |
-| Order source | Provenance | Where an order comes from: TikTok, WhatsApp, direct or other (D46, D60, D89). |
-| Pickup | Récupération | The courier collecting the order's items at the sellers, recorded by the admin (D75). |
-| Buyer account | Compte acheteuse | An optional account giving a buyer her order history, saved details and the right to review (D102, D106). |
-| Review | Avis | A 1–5 rating with optional comment by a buyer whose item of the product counts as sold; one per buyer and product (D45, D109, D111). |
-| Buyer deactivation | Désactivation | The admin's logical deletion of a buyer: no login, details and reviews hidden, data kept in the database (D122, D123). |
-| Sample data | Données d'exemple | Fictitious products, sellers and categories shown at launch, not orderable, physically deleted later by the admin (D124–D128). |
-
-Set aside for the "actors" topic: admin / gérant, acheteuse / client, commande / livraison.
+Written to `GLOSSARY.md` after the human's « oui » to Q151 (28 terms). That list
+supersedes the proposals kept here until then: « acheteuse » became « client » /
+« cliente » (D148, code `Customer`), Seller is « vendeur » / « vendeuse » (D150),
+and Admin, Customer, Order and Delivery were added from the actors topic
+(D143, D148, D149). The proposal table is in the history of this file (commit
+`3be0114`).
