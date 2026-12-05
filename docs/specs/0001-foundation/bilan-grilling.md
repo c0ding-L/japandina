@@ -4,6 +4,7 @@
 > D3, D6, D7, D10 (replaced by D21), D20, D21, D23, D24, D25, D26, D29, D31, D34,
 > D35, D37, D39, D40, D41, D63, D67, D68, D82, D86, D116, D119, D129, D130, D131,
 > D136, D137, D153.
+> G1 — D164 (cancellation review) validé par le fondateur le 2026-12-05.
 
 > Status: Relay contract — grilling complete (topic 1 and its follow-ups,
 > D1–D41; topic 2, D39 and D42–D60; topic 3a, D61–D97: stock, validation, order
