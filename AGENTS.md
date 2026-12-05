@@ -163,3 +163,7 @@ Valeurs non renseignées : ne les devine jamais, demande-les.
   mettre à jour sans le décider (même checklist). Ses règles se sauvent en
   portée « Global » ; une règle du projet passe par AGENTS.md, jamais par
   CLAUDE.md.
+- Mod filetree : filetree@claude-code-filetree (data-goblin/
+  claude-code-filetree), version 0.9.2, portée utilisateur, commit installé
+  ed9ef590ccbeda26515eafa2309ab036dc971a7b, installé le 2026-12-05. Ne pas
+  mettre à jour sans le décider (même checklist).
